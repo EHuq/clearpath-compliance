@@ -11,8 +11,8 @@ import type { CheckInput } from "../src/lib/core/types";
 import { EVAL_ADS, RATES, type EvalAd } from "../evals/ads";
 import { score, total, type Score } from "../evals/score";
 
-/** Keeps below the free tier's calls per minute. */
-const PAUSE_MS = 4_000;
+/** Time between the starts of two AI calls, to stay below the free tier's calls per minute. */
+const SPACING_MS = 4_000;
 const isFixed = (ruleId: string) => getRule(ruleId).kind === "fixed";
 
 async function toInput({ ad, image }: EvalAd): Promise<CheckInput> {
@@ -42,12 +42,12 @@ async function main(): Promise<void> {
   if (!process.env.GEMINI_API_KEY) return console.log("\nWith AI: not run. Set GEMINI_API_KEY to include it.");
   const results: { name: string; score: Score }[] = [];
   const unchecked: string[] = [];
-  for (const { name, expected, input, found } of withRules) {
+  await Promise.all(withRules.map(async ({ name, expected, input, found }, position) => {
+    await new Promise((resolve) => setTimeout(resolve, position * SPACING_MS));
     const ai = await runAiCheck(input);
     if (ai.status === "failed") unchecked.push(`${name}: ${ai.note}`);
     else results.push({ name, score: score(expected, [...found, ...ai.findings.map((finding) => finding.ruleId)]) });
-    if (ai.status === "failed" || !ai.cached) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
-  }
+  }));
   report("Fixed rules with AI, on every rule", results);
   if (unchecked.length) console.log(`\nLeft out because the AI check failed on ${unchecked.length} ads:\n  ${unchecked.join("\n  ")}`);
 }

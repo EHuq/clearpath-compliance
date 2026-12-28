@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, db } from "../core/db";
 import { logEvent } from "../core/events";
 import { resetDatabase, staff } from "../core/testing";
-import { computeMetrics, getMetrics, hoursWaitingOnCompliance, type MetricEvent } from "./index";
+import { computeMetrics, getDashboard, hoursWaitingOnCompliance, type MetricEvent } from "./index";
 
 /** Monday, December 28, 2026, noon in Toronto. */
 const NOW = new Date("2026-12-28T17:00:00Z");
@@ -74,7 +74,7 @@ it("leaves out time with the submitter and time after approval", () => {
   expect(hoursWaitingOnCompliance([])).toBe(0);
 });
 
-describe("getMetrics", () => {
+describe("getDashboard", () => {
   beforeEach(resetDatabase);
   afterAll(closeDb);
   it("reads events from the database", async () => {
@@ -84,7 +84,12 @@ describe("getMetrics", () => {
     await logEvent(db(), { actor: staff("priya"), assetId: 1, type: "finding_dismissed", detail: { findingId: 7, ruleId: "urgency" }, at: ago(5) });
     await logEvent(db(), { actor: staff("priya"), assetId: 1, type: "approved", detail: { version: 1 }, at: ago(4) });
     await logEvent(db(), { actor: staff("ruth"), type: "rate_changed", detail: { rateId: "loan_apr" } });
-    const metrics = await getMetrics(30);
+    const { metrics, ads, reviewers } = await getDashboard(30);
+    expect(ads).toMatchObject([{ ref: "CP-1001", reviewer: "Priya Shah", partner: null, firstTime: 1, versions: 0, findings: 0 }]);
+    expect(reviewers).toEqual(["Priya Shah"]);
+    // Filtering the ads filters every number, but still offers every reviewer.
+    expect(await getDashboard(30, { product: "credit_card" })).toMatchObject({ metrics: { decided: 0, topRules: [] }, ads: [], reviewers: ["Priya Shah"] });
+    expect((await getDashboard(30, { source: "internal", reviewer: "Priya Shah" })).ads).toHaveLength(1);
     expect(metrics).toMatchObject({ decided: 1, medianRounds: 1, firstPassRate: 1, topRules: [{ ruleId: "urgency", count: 1, dismissedRate: 1 }] });
     expect(metrics.medianHoursToApproval).toBeCloseTo(6, 3);
   });

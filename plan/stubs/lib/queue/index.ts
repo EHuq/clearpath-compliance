@@ -11,7 +11,7 @@ export interface Priority { score: number; level: "urgent" | "high" | "normal"; 
 
 /**
  * Pure and explainable. Adds points and one short reason for each:
- *   +40 live ad needs re-review        "Live ad with an outdated rate"
+ *   +80 live ad needs re-review        "Live ad with an outdated rate". Its launch date has passed, so that adds nothing.
  *   +40 launch today, tomorrow or past "Launches tomorrow"   | +25 within 3 days | +10 within 7 days
  *   +25 any open high finding          "2 high findings"     | +10 any open medium finding
  *   +10 mortgage product, +10 affiliate source

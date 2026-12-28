@@ -42,9 +42,12 @@ describe("prioritise", () => {
     expect(prioritise({ ...quiet, queuedAt: new Date("2026-12-28T04:00:00Z") }, today)).toMatchObject({ score: 3, reasons: ["Waiting 1 day"] });
     expect(prioritise({ ...quiet, queuedAt: new Date("2026-12-18T15:00:00Z") }, today)).toMatchObject({ score: 15, reasons: ["Waiting 10 days"] });
   });
+  it("puts a live ad with an outdated rate first, without counting its past launch", () => {
+    expect(prioritise({ ...quiet, status: "needs_rereview", launchDate: "2026-12-01" }, today)).toEqual({ score: 80, level: "urgent", reasons: ["Live ad with an outdated rate"] });
+  });
   it("adds every reason together", () => {
     expect(prioritise({ ...quiet, status: "needs_rereview", launchDate: "2026-12-29", openFindings: { high: 2, medium: 1, low: 0 }, product: "mortgage_prequal", source: "affiliate", queuedAt: new Date("2026-12-24T15:00:00Z") }, today)).toEqual({
-      score: 147, level: "urgent",
+      score: 187, level: "urgent",
       reasons: ["Live ad with an outdated rate", "Launches tomorrow", "2 high findings", "1 medium finding", "Mortgage", "Affiliate", "Waiting 4 days"],
     });
   });

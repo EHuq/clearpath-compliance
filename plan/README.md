@@ -24,4 +24,4 @@ If a definition turns out to be wrong, change it here and in `src` in the same p
 
 - `schema.sql` runs on Postgres 16. Tests confirmed that events and submitted content cannot be edited or deleted, and that a dismissal needs a reason.
 - The stubs pass a strict TypeScript check.
-- The AI check has not been run yet. It needs a free API key.
+- The AI check works with a live key. Results are in [evals/](../evals/README.md).

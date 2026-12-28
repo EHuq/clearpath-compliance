@@ -12,6 +12,7 @@ const HINT = {
   body: "Include headlines and buttons.",
   disclosures: "Fine print shown with the ad. Leave empty if there is none.",
   image: "Optional. PNG, JPEG or WebP, up to 3 MB.",
+  note: "Optional. Give proof for a claim, or say why a finding is wrong.",
 };
 /** Changing any of these makes the last check out of date. */
 const CHECKED_FIELDS = ["product", "channel", "body", "disclosures", "image"];
@@ -112,6 +113,10 @@ export function SubmitForm() {
           <input {...fieldProps("image", errors.image, HINT.image)} type="file" accept={IMAGE_TYPES.join(",")} onChange={(event) => setHasImage(Boolean(event.target.files?.length))} />
         </Field>
         {hasImage && <div><button type="button" className="button button-small" onClick={removeImage}>Remove image</button></div>}
+
+        <Field name="note" label="Note for the reviewer" hint={HINT.note} error={errors.note}>
+          <textarea {...fieldProps("note", errors.note, HINT.note)} rows={2} maxLength={500} />
+        </Field>
 
         {failure && <Notice tone="error">{failure.error}</Notice>}
         <div className="row">

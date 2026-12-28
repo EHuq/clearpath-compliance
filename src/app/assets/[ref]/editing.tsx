@@ -65,7 +65,7 @@ function EditForm({ assetId, version, check, submitter }: Omit<Parameters<typeof
         ))}
         <p className="small muted">This updates as you type. The AI check runs when you save.</p>
       </div>
-      <Field name="edit-note" label={`Note for ${submitter}`} hint="Optional. They can see the changed words." error={errors.changeNote}><input {...fieldProps("edit-note", errors.changeNote, "hint")} maxLength={500} value={changeNote} onChange={(event) => setChangeNote(event.target.value)} /></Field>
+      <Field name="edit-note" label={`Note for ${submitter}`} hint="Optional. They also see the new wording." error={errors.changeNote}><input {...fieldProps("edit-note", errors.changeNote, "hint")} maxLength={500} value={changeNote} onChange={(event) => setChangeNote(event.target.value)} /></Field>
       {failure && <Notice tone="error">{failure.error}</Notice>}
       <div className="row">
         <button className="button button-primary" disabled={pending || unchanged}>{pending ? "Saving…" : "Save and check"}</button>

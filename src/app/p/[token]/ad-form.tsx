@@ -51,6 +51,7 @@ export function AdForm({ token, revising }: { token: string; revising?: Revising
 
   const errors = failure?.fields ?? {};
   const disclosuresHint = "The small print shown with the ad.";
+  const noteHint = "Give proof for a claim, or say why a finding is wrong.";
   const imageHint = "PNG, JPEG or WebP, up to 3 MB.";
   return (
     <div className="split">
@@ -78,6 +79,11 @@ export function AdForm({ token, revising }: { token: string; revising?: Revising
         </Field>
         {revising?.hasImage && <label className="row"><input type="checkbox" name="keepImage" defaultChecked /> Keep the current image if I don&apos;t choose a new one</label>}
         {revising && <Field name="changeNote" label="What did you change?" error={errors.changeNote}><input {...fieldProps("changeNote", errors.changeNote)} maxLength={500} /></Field>}
+        {!revising && (
+          <Field name="note" label="Note for the reviewer (optional)" hint={noteHint} error={errors.note}>
+            <textarea {...fieldProps("note", errors.note, noteHint)} rows={2} maxLength={500} />
+          </Field>
+        )}
         {failure && <Notice tone="error">{failure.error}</Notice>}
         <div className="row">
           {/* First in the form, so pressing Enter checks and never submits by accident. */}

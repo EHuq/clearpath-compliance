@@ -40,6 +40,8 @@ export const submissionSchema = contentSchema.extend({
   product: z.enum(PRODUCTS),
   channel: z.enum(CHANNELS),
   launchDate: z.iso.date("Choose a launch date."),
+  /** For the reviewer: proof for a claim, or why a finding is wrong. Kept as the change note of version 1. */
+  note: multiline().max(500, "Use 500 characters or fewer.").optional(),
 });
 export const revisionSchema = contentSchema.extend({
   changeNote: z.string().trim().min(3, "Say what you changed.").max(500),

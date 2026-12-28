@@ -4,7 +4,7 @@ import { FindingBlocks, StatusBadge } from "@/components/ui";
 import { STAFF, type StaffActor } from "@/lib/core/actors";
 import { CHANNEL_LABEL, formatDay, PRODUCT_LABEL } from "@/lib/core/format";
 import type { Asset } from "@/lib/core/types";
-import { getQueue, marketerAds, nextInQueue, type Priority, type QueueItem } from "@/lib/queue";
+import { getQueue, marketerAds, nextInQueue, quickToClear, type Priority, type QueueItem } from "@/lib/queue";
 import { KeepInView } from "./inbox-scroll";
 import styles from "./inbox.module.css";
 import { AssignToMe } from "./queue-assign";
@@ -35,10 +35,10 @@ function Item({ ad, href, open, lead, children }: { ad: Asset; href: string; ope
   );
 }
 
-const VIEWS = [["all", "All"], ["mine", "Mine"], ["unassigned", "Unassigned"]] as const;
+const VIEWS = [["all", "All"], ["mine", "Mine"], ["unassigned", "Unassigned"], ["quick", "Clean"]] as const;
 export type View = (typeof VIEWS)[number][0];
 export const parseView = (show: string | string[] | undefined): View => VIEWS.find(([key]) => key === show)?.[0] ?? "all";
-export const inView = (queue: QueueItem[], view: View, me: StaffActor) => queue.filter((item) => view === "all" || item.assignedTo === (view === "mine" ? me.id : null));
+export const inView = (queue: QueueItem[], view: View, me: StaffActor) => queue.filter((item) => view === "all" || (view === "quick" ? quickToClear(item) : item.assignedTo === (view === "mine" ? me.id : null)));
 
 const LEVEL: Record<Priority["level"], [label: string, tone: string]> = { urgent: ["Urgent", "level-high"], high: ["High", "level-medium"], normal: ["Normal", ""] };
 
@@ -61,7 +61,7 @@ export async function ReviewerInbox({ me, show, open, chosen = true, children }:
           ))}
         </nav>
       </div>
-      {items.length === 0 && <p className={styles.none}>{view === "mine" ? "Nothing is assigned to you." : view === "unassigned" ? "Every ad has a reviewer." : "The queue is empty."}</p>}
+      {items.length === 0 && <p className={styles.none}>{view === "mine" ? "Nothing is assigned to you." : view === "unassigned" ? "Every ad has a reviewer." : view === "quick" ? "Every ad in review has findings to decide." : "The queue is empty."}</p>}
       <ol className={styles.items}>
         {items.map((item) => {
           const [level, tone] = LEVEL[item.priority.level];
@@ -93,8 +93,8 @@ export async function ReviewerInbox({ me, show, open, chosen = true, children }:
 export async function MarketerInbox({ open, chosen = true, children }: { open: string | null; chosen?: boolean; children: ReactNode }) {
   const ads = await marketerAds();
   const groups = [
-    { title: "Needs your changes", none: "Nothing to change.", ads: ads.filter(({ status }) => status === "changes_requested") },
-    { title: "With compliance", none: "Nothing is waiting for review.", ads: ads.filter(({ status }) => status !== "changes_requested") },
+    { title: "Needs your changes", none: "Nothing to change.", ads: ads.filter(({ status }) => status !== "in_review") },
+    { title: "With compliance", none: "Nothing is waiting for review.", ads: ads.filter(({ status }) => status === "in_review") },
   ];
   const list = (
     <>

@@ -8,7 +8,7 @@ import { AppError } from "../core/errors";
 import { torontoDay } from "../core/format";
 import { resetDatabase, sampleAd, staff, testPartner } from "../core/testing";
 import type { SubmissionInput } from "../core/types";
-import { assign, getQueue, listAssets, marketerAds, nextInQueue, prioritise, type QueueItem } from ".";
+import { assign, getQueue, listAssets, marketerAds, nextInQueue, prioritise, quickToClear, type QueueItem } from ".";
 
 beforeEach(resetDatabase);
 afterAll(closeDb);
@@ -125,6 +125,22 @@ it("shows marketers their ads that need changes first, without affiliate ads", a
   for (const { id } of [later, sooner, partnerAd]) await setStatus(id, "changes_requested");
   await setStatus((await add()).id, "approved");
   expect((await marketerAds()).map(({ ref }) => ref)).toEqual([sooner.ref, later.ref, "CP-1001"]);
+});
+
+it("puts a marketer's live ads with an outdated rate among those they can act on", async () => {
+  const reviewing = await add({ launchDate: launchIn(1) });
+  const outdated = await add({ launchDate: launchIn(9) });
+  await setStatus(outdated.id, "needs_rereview");
+  expect((await marketerAds()).map(({ ref }) => ref)).toEqual([outdated.ref, reviewing.ref]);
+});
+
+it("calls an ad quick to clear only when it is in review, checked and has nothing open", () => {
+  const clean = { status: "in_review", checkStatus: "complete", openFindings: { high: 0, medium: 0, low: 0 } } as const;
+  expect(quickToClear(clean)).toBe(true);
+  expect(quickToClear({ ...clean, checkStatus: "rules_only" })).toBe(true);
+  expect(quickToClear({ ...clean, checkStatus: "pending" })).toBe(false);
+  expect(quickToClear({ ...clean, status: "needs_rereview" })).toBe(false);
+  expect(quickToClear({ ...clean, openFindings: { high: 0, medium: 0, low: 1 } })).toBe(false);
 });
 
 describe("the register", () => {

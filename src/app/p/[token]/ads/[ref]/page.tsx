@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Facts, Notice, PageHead, StatusBadge } from "@/components/ui";
 import { getAsset, parseRef } from "@/lib/core/assets";
 import { formatDay, formatTime, PRODUCT_LABEL } from "@/lib/core/format";
-import { partnerFeedback } from "@/lib/partners";
+import { partnerFeedback, rateNotices } from "@/lib/partners";
 import { AdForm } from "../../ad-form";
 import { NEXT_STEP, requirePartner } from "../../partner";
 import { Withdraw } from "./withdraw";
@@ -21,6 +21,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
   const { asset, versions } = detail;
   const latest = versions[0];
   const feedback = asset.status === "changes_requested" ? await partnerFeedback(asset.id, partner.id) : null;
+  const changedRates = asset.status === "needs_rereview" ? await rateNotices(asset.id, partner.id) : [];
   const canRevise = asset.status === "changes_requested" || asset.status === "needs_rereview";
   const justSent = (await searchParams).sent === "1" && asset.status === "in_review";
 
@@ -34,6 +35,19 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
 
       {latest.byReviewer && asset.status === "approved" && <Notice>ClearPath edited your ad before approving it. Use the wording in version {latest.number}, below.</Notice>}
       {latest.byReviewer && (asset.status === "in_review" || asset.status === "needs_rereview") && <Notice>ClearPath is editing your ad. Version {latest.number} isn&apos;t approved yet, so please wait before you use it.</Notice>}
+
+      {!latest.byReviewer && changedRates.length > 0 && (
+        <section className="stack" aria-labelledby="rates">
+          <h2 id="rates">What to change</h2>
+          {changedRates.map((rate) => (
+            <article className="finding" key={rate.label}>
+              <h3>{rate.label}</h3>
+              <p><span className="label">Old:</span> {rate.from}</p>
+              <p><span className="label">Use now:</span> {rate.to}</p>
+            </article>
+          ))}
+        </section>
+      )}
 
       {feedback && (
         <section className="stack" aria-labelledby="feedback">
@@ -63,7 +77,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
           <details className="panel" key={version.id} open={version.id === latest.id && !canRevise}>
             <summary>Version {version.number}, {version.byReviewer ? "edited by ClearPath, " : version.createdBy === partner.name ? "sent " : "sent by ClearPath "}{formatTime(version.createdAt)}</summary>
             <div className="stack" style={{ marginTop: 12 }}>
-              {version.changeNote && <p><span className="label">What changed:</span> {version.changeNote}</p>}
+              {version.changeNote && <p><span className="label">{version.number === 1 ? "Note for the reviewer:" : "What changed:"}</span> {version.changeNote}</p>}
               <div><p className="label">Ad copy</p><p className="pre">{version.body}</p></div>
               {version.disclosures && <div><p className="label">Disclosures</p><p className="pre">{version.disclosures}</p></div>}
               {version.hasImage && (

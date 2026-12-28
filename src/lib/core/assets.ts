@@ -97,7 +97,7 @@ async function addVersion(tx: Db, asset: Asset, number: number, content: { body:
   await linkRates(tx, asset.id, `${content.body}\n${content.disclosures}`);
   await logEvent(tx, {
     actor, assetId: asset.id, versionId: version.id, type,
-    detail: { version: number, ...(type !== "submitted" && content.changeNote && { changeNote: content.changeNote }) },
+    detail: { version: number, ...(content.changeNote && { changeNote: content.changeNote }) },
   });
   return version.id;
 }
@@ -114,7 +114,7 @@ export async function submitAsset(input: SubmissionInput, actor: Actor): Promise
       `INSERT INTO assets (title, product, channel, partner_id, submitter_name, launch_date) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [input.title, input.product, partnerId ? "affiliate_page" : input.channel, partnerId, actor.name, input.launchDate]);
     const [asset] = await rows<Asset>(tx, `${ASSET_SELECT} WHERE a.id = $1`, [id]);
-    return { ref: asset.ref, versionId: await addVersion(tx, asset, 1, { ...input, changeNote: "" }, actor, "submitted") };
+    return { ref: asset.ref, versionId: await addVersion(tx, asset, 1, { ...input, changeNote: input.note ?? "" }, actor, "submitted") };
   });
   defer(() => finishChecks(saved.versionId));
   return saved;

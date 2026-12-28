@@ -12,7 +12,7 @@ import { effectiveCheckStatus, finishChecks, mergeFindings, retryChecks } from "
 import { closeDb, db, rows } from "./db";
 import { AppError, toResult } from "./errors";
 import { resetDatabase, sampleAd, staff, testPartner } from "./testing";
-import { submissionSchema } from "./types";
+import { contentSchema, submissionSchema } from "./types";
 
 const finding = (over: Partial<NewFinding> = {}): NewFinding => ({ ruleId: "fee-claim", origin: "rule", severity: "high", location: "body", quote: "No hidden fees", explanation: "e", suggestedFix: "f", ...over });
 const code = (work: Promise<unknown>) => work.then(() => "ok", (error) => (error instanceof AppError ? error.code : String(error)));
@@ -150,6 +150,9 @@ describe("the AI half of a check", () => {
 });
 
 describe("input", () => {
+  it("stores line breaks one way, whatever the browser sends", () => {
+    expect(contentSchema.parse({ body: " a\r\nb\rc\n", disclosures: "d\r\n\r\ne" })).toEqual({ body: "a\nb\nc", disclosures: "d\n\ne" });
+  });
   it("reads refs strictly", () => {
     expect(parseRef(assetRef(7))).toBe(7);
     for (const bad of ["CP-1000", "CP-0999", "1001", "CP-1001x", ""]) expect(parseRef(bad)).toBeNull();

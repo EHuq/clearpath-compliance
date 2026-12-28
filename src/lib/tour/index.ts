@@ -348,7 +348,7 @@ const FLOWS: Record<FlowId, Flow> = {
           { text: "Wait if the AI check is still running. The page updates by itself." },
           { text: "Press Approve. Tick the box first if the AI didn't run." },
         ],
-        notice: "The approval covers this exact version. A new version needs a new review.",
+        notice: "The approval covers this exact version. A lead like Ruth may do any of these steps too, and the audit trail says so if she approves an ad she sent.",
         check: { done: async (vars) => (await detailOf(vars)).asset.status === "approved", waiting: "The ad isn't approved yet." },
       },
     ],

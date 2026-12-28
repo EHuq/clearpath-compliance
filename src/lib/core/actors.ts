@@ -20,11 +20,11 @@ export type Permission =
   | "finding.decide" | "asset.decide" | "asset.assign" | "check.retry"
   | "rate.edit" | "partner.manage" | "audit.view";
 
-/** The full permission table. plan/workflows.md shows it as a grid. */
+/** The full permission table. A lead may do everything, including for affiliates and on their own ads. plan/workflows.md shows it as a grid. */
 export const PERMISSIONS: Record<StaffRole | "partner", Permission[]> = {
   marketer: ["asset.submit", "asset.revise", "asset.withdraw", "audit.view"],
   reviewer: ["finding.decide", "asset.decide", "asset.assign", "check.retry", "audit.view"],
-  lead: ["finding.decide", "asset.decide", "asset.assign", "check.retry", "rate.edit", "partner.manage", "audit.view"],
+  lead: ["asset.submit", "asset.revise", "asset.withdraw", "finding.decide", "asset.decide", "asset.assign", "check.retry", "rate.edit", "partner.manage", "audit.view"],
   partner: ["asset.submit", "asset.revise", "asset.withdraw"],
 };
 

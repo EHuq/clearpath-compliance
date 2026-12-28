@@ -6,13 +6,13 @@ const fake = vi.hoisted(() => ({ rules: [] as NewFinding[], ai: { status: "compl
 vi.mock("../checks/rules", () => ({ runRules: () => fake.rules, matchRates: (text: string, rates: { id: string; percents: number[] }[]) => rates.filter((rate) => text.includes(String(rate.percents[0]))).map((rate) => rate.id) }));
 vi.mock("../checks/ai", () => ({ runAiCheck: async () => fake.ai }));
 
-import { assertCan, can } from "./actors";
+import { assertCan, can, PERMISSIONS } from "./actors";
 import { assetRef, getAsset, getImage, parseRef, readImage, submitAsset, submitRevision, withdrawAsset } from "./assets";
 import { effectiveCheckStatus, finishChecks, mergeFindings, retryChecks } from "./checks";
 import { closeDb, db, rows } from "./db";
 import { AppError, toResult } from "./errors";
 import { resetDatabase, sampleAd, staff, testPartner } from "./testing";
-import { contentSchema, submissionSchema } from "./types";
+import { contentSchema, submissionSchema, type Actor } from "./types";
 
 const finding = (over: Partial<NewFinding> = {}): NewFinding => ({ ruleId: "fee-claim", origin: "rule", severity: "high", location: "body", quote: "No hidden fees", explanation: "e", suggestedFix: "f", ...over });
 const code = (work: Promise<unknown>) => work.then(() => "ok", (error) => (error instanceof AppError ? error.code : String(error)));
@@ -23,7 +23,7 @@ beforeEach(async () => { fake.rules = []; fake.ai = { status: "complete", findin
 afterAll(closeDb);
 
 /** Submits an ad and sends it back, so it can be revised. */
-async function sentBack(actor = staff("maya")) {
+async function sentBack(actor: Actor = staff("maya")) {
   const saved = await submitAsset(sampleAd, actor);
   await db().query("UPDATE assets SET status = 'changes_requested'");
   return { ...saved, id: parseRef(saved.ref)! };
@@ -31,8 +31,11 @@ async function sentBack(actor = staff("maya")) {
 const revision = { body: "New copy", disclosures: "", changeNote: "Rewrote it", keepImage: true };
 
 describe("permissions", () => {
-  it("keeps submitting and approving apart", () => {
-    for (const id of ["maya", "priya", "daniel", "ruth"] as const) expect(can(staff(id), "asset.submit") && can(staff(id), "asset.decide")).toBe(false);
+  it("lets a lead do everything", () => {
+    for (const permission of Object.values(PERMISSIONS).flat()) expect(can(staff("ruth"), permission)).toBe(true);
+  });
+  it("keeps submitting and approving apart for everyone else", () => {
+    for (const id of ["maya", "priya", "daniel"] as const) expect(can(staff(id), "asset.submit") && can(staff(id), "asset.decide")).toBe(false);
   });
   it("limits rates to the lead and refuses the system", () => {
     expect(can(staff("ruth"), "rate.edit")).toBe(true);
@@ -77,6 +80,13 @@ describe("partner isolation", () => {
     expect(await code(submitRevision(1, versionId, revision, b))).toBe("not_found");
     expect(await code(withdrawAsset(1, b))).toBe("not_found");
     expect(await code(withdrawAsset(1, staff("maya")))).toBe("forbidden");
+  });
+  it("lets a lead revise and withdraw a partner's ad, under the lead's name", async () => {
+    const { id, versionId } = await sentBack(await testPartner("Partner A"));
+    expect(await code(submitRevision(id, versionId, revision, staff("maya")))).toBe("forbidden");
+    await submitRevision(id, versionId, revision, staff("ruth"));
+    expect((await getAsset(id))!.versions[0].createdBy).toBe("Ruth Adler");
+    expect(await code(withdrawAsset(id, staff("ruth")))).toBe("ok");
   });
 });
 

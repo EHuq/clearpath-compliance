@@ -40,7 +40,7 @@ To explore without it, switch people with **Viewing as** in the menu:
 
 The brief leaves the workflow open, so these are ours:
 
-- The team has reviewers and a lead. Marketers and affiliates submit ads.
+- The team has reviewers and a lead. Marketers and affiliates submit ads, and reviewers decide them. A lead can do everything. If they approve an ad they sent, the audit trail says so.
 - ClearPath operates in the United States, so the rules use federal sources such as Regulation Z. State rules are not covered.
 - One approval is enough. An approval covers one exact version.
 - Reviewers may overrule any finding if they give a reason.

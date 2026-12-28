@@ -37,7 +37,7 @@ function DecisionNote({ decision }: { decision: LastDecision }) {
     <Notice tone={decision.type === "approved" ? "good" : "warn"}>
       <p className="label">{decision.type === "approved" ? "Approved" : "Changes requested"} on version {decision.versionNumber}</p>
       {decision.note && <p className="pre">{decision.note}</p>}
-      <p className="small">{decision.by}, {formatTime(decision.at)}</p>
+      <p className="small">{decision.by}, {formatTime(decision.at)}{decision.ownAd && ". They also sent this ad."}</p>
     </Notice>
   );
 }
@@ -79,10 +79,12 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
   const check = effectiveCheckStatus(latest, new Date());
   const reviewable = isReviewable(asset.status);
   const deciding = reviewable && can(me, "finding.decide");
-  const submitter = can(me, "asset.revise") && asset.partnerId === null;
+  const submitter = can(me, "asset.revise") && (asset.partnerId === null || can(me, "partner.manage"));
   const revising = submitter && (asset.status === "changes_requested" || asset.status === "needs_rereview");
+  // A lead may revise, but it is rarely their job. Their form stays folded, and they keep the reviewer's view.
+  const lead = submitter && can(me, "asset.decide");
   // Once an ad is sent back, its submitter needs only what must be fixed.
-  const shown = asset.status === "changes_requested" && can(me, "asset.revise") ? current.filter((finding) => finding.decision === "accepted") : current;
+  const shown = asset.status === "changes_requested" && can(me, "asset.revise") && !lead ? current.filter((finding) => finding.decision === "accepted") : current;
   const placed = (location: "body" | "disclosures") => shown.filter((finding) => finding.location === location || finding.location === "whole");
   const assignee = STAFF.find((person) => person.id === asset.assignedTo)?.name;
   const decision = await lastDecision(asset.id);
@@ -98,7 +100,7 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
       {/* A note on an older version is still useful while the next one is reviewed. */}
       {decision && asset.status !== "withdrawn" && <DecisionNote decision={decision} />}
       {asset.status === "needs_rereview" && <Notice tone="warn">A rate this ad quotes has changed since it was approved. The live ad needs another look.</Notice>}
-      {asset.status === "changes_requested" && !revising && <Notice>Waiting for {asset.partnerName ?? "marketing"} to send a new version.</Notice>}
+      {asset.status === "changes_requested" && (!revising || lead) && <Notice>Waiting for {asset.partnerName ?? "marketing"} to send a new version.</Notice>}
 
       <section className="panel stack" aria-label={`Version ${latest.number}`}>
         <div className="stack-tight">
@@ -130,7 +132,16 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
           </ol>
         )}
       </section>
-      {revising && <ReviseForm key={latest.id} assetId={asset.id} version={latest} />}
+      {revising && !lead && <ReviseForm key={latest.id} assetId={asset.id} version={latest} />}
+      {revising && lead && (
+        <details key={latest.id}>
+          <summary>Send version {latest.number + 1} yourself</summary>
+          <div className="stack-tight" style={{ marginTop: 12 }}>
+            {asset.partnerName && <p className="small">{asset.partnerName} will see your version in their portal.</p>}
+            <ReviseForm assetId={asset.id} version={latest} />
+          </div>
+        </details>
+      )}
       {previous && (
         <VersionCompare before={previous} after={{ ...latest, checkStatus: check }} imageUrl={imageUrl}
           beforeFindings={findings.filter((finding) => finding.versionId === previous.id)} afterFindings={current} />
@@ -155,7 +166,7 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
         </section>
       )}
       {submitter && asset.status !== "withdrawn" && <Withdraw assetId={asset.id} />}
-      {deciding && <DecisionPanel key={latest.id} assetId={asset.id} assetRef={asset.ref} versionId={latest.id} state={approvalState(asset.status, check, current)} />}
+      {deciding && <DecisionPanel key={latest.id} assetId={asset.id} assetRef={asset.ref} versionId={latest.id} ownAd={versions.some((version) => version.createdBy === me.name)} state={approvalState(asset.status, check, current)} />}
     </article>
   );
 }

@@ -96,7 +96,7 @@ export function describeEvent(event: AuditEvent): string {
     case "finding_dismissed": return `Dismissed ${finding}${because("reason")}`;
     case "finding_reopened": return `Reopened ${finding}${because("reason")}`;
     case "changes_requested": return `Requested changes to ${version}${because("note")}`;
-    case "approved": return `Approved ${version}${detail.withoutAi === true ? " without the AI check" : ""}${because("note")}`;
+    case "approved": return `Approved ${version}${detail.ownAd === true ? " of an ad they sent themselves" : ""}${detail.withoutAi === true ? " without the AI check" : ""}${because("note")}`;
     case "withdrawn": return "Withdrew the ad";
     case "rate_changed": return `Changed ${rate} ${rateChange}. Live ads affected: ${text("affected") || "0"}`;
     case "rereview_opened": return `Sent back for review because ${rate} changed ${rateChange}`;

@@ -13,7 +13,7 @@ import type { Actor, EventType } from "./types";
  *   assigned                { to }
  *   finding_*               { findingId, ruleId, severity, quote, reason? }
  *   changes_requested       { version, note, findingIds }
- *   approved                { version, note?, withoutAi }
+ *   approved                { version, note?, withoutAi, ownAd? }   ownAd: the approver also sent a version
  *   rate_changed            { rateId, from, to, affected }
  *   rereview_opened         { rateId, from, to }
  *   partner_*               { partnerId, name }   never the link itself

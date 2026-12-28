@@ -16,7 +16,7 @@ export default async function SubmitPage() {
         <PageHead title="Submit an ad" />
         <Empty title="Marketers submit ads">
           <form action={switchRole} className="stack">
-            <p>You are viewing as {me.name}, a {me.role}. Reviewers and leads can&apos;t submit, so nobody approves their own ad.</p>
+            <p>You are viewing as {me.name}, a {me.role}. Reviewers can&apos;t submit, so they never approve their own ad. Marketers and leads can.</p>
             <input type="hidden" name="staff" value={marketer.id} />
             <div><SubmitButton busy="Switching…">Continue as {marketer.name}</SubmitButton></div>
           </form>

@@ -18,7 +18,7 @@ export type Permission =
 export const PERMISSIONS: Record<StaffRole | "partner", Permission[]> = {
   marketer: ["asset.submit", "asset.revise", "asset.withdraw", "audit.view"],
   reviewer: ["finding.decide", "asset.decide", "asset.assign", "check.retry", "audit.view"],
-  lead: ["finding.decide", "asset.decide", "asset.assign", "check.retry", "rate.edit", "partner.manage", "audit.view"],
+  lead: ["asset.submit", "asset.revise", "asset.withdraw", "finding.decide", "asset.decide", "asset.assign", "check.retry", "rate.edit", "partner.manage", "audit.view"],
   partner: ["asset.submit", "asset.revise", "asset.withdraw"],
 };
 

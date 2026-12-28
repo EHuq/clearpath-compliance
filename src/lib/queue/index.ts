@@ -83,7 +83,7 @@ export async function nextInQueue(staffId: string, currentId: number): Promise<s
   return next?.ref ?? null;
 }
 
-/** The marketing team's own ads that are still moving: those needing changes first, then by launch date. Affiliate ads are left out, because only the partner can revise them. */
+/** The marketing team's own ads that are still moving: those needing changes first, then by launch date. Affiliate ads are left out, because marketers cannot revise them. */
 export async function marketerAds(): Promise<Asset[]> {
   return rows<Asset>(db(),
     `${ASSET_SELECT} WHERE a.partner_id IS NULL AND a.status IN ('changes_requested', 'in_review', 'needs_rereview')

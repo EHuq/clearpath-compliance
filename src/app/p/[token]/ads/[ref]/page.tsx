@@ -58,7 +58,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
         <h2 id="versions">Versions</h2>
         {versions.map((version) => (
           <details className="panel" key={version.id} open={version.id === latest.id && !canRevise}>
-            <summary>Version {version.number}, sent {formatTime(version.createdAt)}</summary>
+            <summary>Version {version.number}, sent {version.createdBy !== partner.name && "by ClearPath "}{formatTime(version.createdAt)}</summary>
             <div className="stack" style={{ marginTop: 12 }}>
               {version.changeNote && <p><span className="label">What changed:</span> {version.changeNote}</p>}
               <div><p className="label">Ad copy</p><p className="pre">{version.body}</p></div>

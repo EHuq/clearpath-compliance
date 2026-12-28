@@ -32,7 +32,8 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   const { asset } = detail;
   const review = <><Decided value={query.decided} here={asset.ref} /><Review key={asset.id} detail={detail} me={me} /></>;
   // An ad still being worked on is read beside the list it came from.
-  if (can(me, "asset.decide") && isReviewable(asset.status)) return <ReviewerInbox me={me} show={query.show} open={asset.ref}>{review}</ReviewerInbox>;
-  if (can(me, "asset.revise") && asset.partnerId === null && (isReviewable(asset.status) || asset.status === "changes_requested")) return <MarketerInbox open={asset.ref}>{review}</MarketerInbox>;
+  const decides = can(me, "asset.decide");
+  if (decides && isReviewable(asset.status)) return <ReviewerInbox me={me} show={query.show} open={asset.ref}>{review}</ReviewerInbox>;
+  if (!decides && can(me, "asset.revise") && asset.partnerId === null && (isReviewable(asset.status) || asset.status === "changes_requested")) return <MarketerInbox open={asset.ref}>{review}</MarketerInbox>;
   return review;
 }

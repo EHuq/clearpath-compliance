@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Notice, PageHead, StatusBadge } from "@/components/ui";
+import { getAsset, parseRef } from "@/lib/core/assets";
+import { formatDay, formatTime, PRODUCT_LABEL } from "@/lib/core/format";
+import { partnerFeedback } from "@/lib/partners";
+import { AdForm } from "../../ad-form";
+import { NEXT_STEP, requirePartner } from "../../partner";
+import { Withdraw } from "./withdraw";
+
+export const metadata: Metadata = { title: "Your ad" };
+
+export default async function PartnerAdPage({ params, searchParams }: { params: Promise<{ token: string; ref: string }>; searchParams: Promise<{ sent?: string }> }) {
+  const { token, ref } = await params;
+  const partner = await requirePartner(token);
+  const id = parseRef(ref);
+  // Findings stay out of this page. Only partnerFeedback decides what a partner may see.
+  const detail = id ? await getAsset(id, { partnerId: partner.id }) : null;
+  if (!detail) notFound();
+  const { asset, versions } = detail;
+  const latest = versions[0];
+  const feedback = asset.status === "changes_requested" ? await partnerFeedback(asset.id, partner.id) : null;
+  const canRevise = asset.status === "changes_requested" || asset.status === "needs_rereview";
+  const justSent = (await searchParams).sent === "1" && asset.status === "in_review";
+
+  return (
+    <>
+      <Link href={`/p/${token}`}>Back to your ads</Link>
+      <PageHead title={asset.title}>{asset.ref} · {PRODUCT_LABEL[asset.product]} · Launches {formatDay(asset.launchDate)}</PageHead>
+      {justSent && <Notice tone="good">Version {latest.number} was sent for review.</Notice>}
+      <div className="row"><StatusBadge status={asset.status} /><span>{NEXT_STEP[asset.status]}</span></div>
+
+      {feedback && (
+        <section className="stack" aria-labelledby="feedback">
+          <h2 id="feedback">What to change</h2>
+          {feedback.note && <div className="panel"><p className="label">Note from ClearPath</p><p className="pre">{feedback.note}</p></div>}
+          {feedback.items.map((item, index) => (
+            <article className="panel finding" key={index}>
+              <h3>{item.rule}</h3>
+              {item.quote && <blockquote>{item.quote}</blockquote>}
+              <p>{item.explanation}</p>
+              <p><span className="label">Fix:</span> {item.fix}</p>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {canRevise && (
+        <section className="stack" aria-labelledby="revise">
+          <h2 id="revise">Send version {latest.number + 1}</h2>
+          <AdForm key={latest.id} token={token} revising={{ ref: asset.ref, versionId: latest.id, body: latest.body, disclosures: latest.disclosures, hasImage: latest.hasImage }} />
+        </section>
+      )}
+
+      <section className="stack" aria-labelledby="versions">
+        <h2 id="versions">Versions</h2>
+        {versions.map((version) => (
+          <details className="panel" key={version.id} open={version.id === latest.id && !canRevise}>
+            <summary>Version {version.number}, sent {formatTime(version.createdAt)}</summary>
+            <div className="stack" style={{ marginTop: 12 }}>
+              {version.changeNote && <p><span className="label">What changed:</span> {version.changeNote}</p>}
+              <div><p className="label">Ad copy</p><p className="pre">{version.body}</p></div>
+              {version.disclosures && <div><p className="label">Disclosures</p><p className="pre">{version.disclosures}</p></div>}
+              {version.hasImage && (
+                <img src={`/api/images/${version.id}?t=${token}`} alt={`Image for version ${version.number}`} style={{ maxWidth: "100%", maxHeight: 420, justifySelf: "start" }} loading="lazy" />
+              )}
+            </div>
+          </details>
+        ))}
+      </section>
+      {asset.status !== "withdrawn" && <Withdraw token={token} adRef={asset.ref} />}
+    </>
+  );
+}

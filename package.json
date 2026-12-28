@@ -1,0 +1,38 @@
+{
+  "name": "clearpath-compliance",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run db:setup && next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:local": "bash scripts/local-db.sh",
+    "db:setup": "tsx --env-file-if-exists=.env.local scripts/setup-db.ts",
+    "db:reset": "tsx --env-file-if-exists=.env.local scripts/setup-db.ts --reset",
+    "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "diff": "^10.0.1",
+    "geist": "^1.10.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

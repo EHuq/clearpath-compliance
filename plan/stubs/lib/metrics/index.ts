@@ -9,7 +9,7 @@ export interface Metrics {
   weekly: { weekStart: string; submitted: number; approved: number }[]; // Mondays, empty weeks as 0
   topRules: { ruleId: string; count: number; dismissedRate: number }[]; // top 5; a high dismissed rate marks a noisy rule
 }
-/** `days` is 30 or 90. A median of no values is null and shows as "Not enough data", never 0. */
+/** Became `getDashboard(days, where)` in src, which also takes filters, allows 7 days and returns the ads behind the numbers. A median of no values is null and shows as "Not enough data", never 0. */
 export async function getMetrics(days: 30 | 90): Promise<Metrics> { throw new Error("E2"); }
 
 /** Pure: adds up the time an ad spent in in_review, from its ordered events. Tested directly. */

@@ -5,7 +5,7 @@ import { SEVERITY_LABEL } from "@/lib/core/format";
 import { SEVERITIES } from "@/lib/core/types";
 
 /** What the last draft check found. */
-export function CheckResult({ check, outdated, checking, headingRef }: { check: DraftCheck | null; outdated: boolean; checking: boolean; headingRef: RefObject<HTMLHeadingElement | null> }) {
+export function CheckResult({ check, run, outdated, checking, headingRef }: { check: DraftCheck | null; /** How many checks have finished. */ run: number; outdated: boolean; checking: boolean; headingRef: RefObject<HTMLHeadingElement | null> }) {
   if (!check) {
     return (
       <section aria-live="polite">
@@ -18,7 +18,7 @@ export function CheckResult({ check, outdated, checking, headingRef }: { check: 
   const { findings } = check;
   const counts = SEVERITIES.map((severity) => ({ severity, count: findings.filter((finding) => finding.severity === severity).length })).filter(({ count }) => count > 0);
   return (
-    <section className="stack" aria-label="Check results" data-tour="check-result">
+    <section className="stack" aria-label="Check results" data-tour="check-result" data-tour-run={run}>
       <div className="stack-tight">
         <h2 ref={headingRef} tabIndex={-1}>{findings.length === 0 ? "No problems found" : `${findings.length} ${findings.length === 1 ? "finding" : "findings"}`}</h2>
         <p className="muted">

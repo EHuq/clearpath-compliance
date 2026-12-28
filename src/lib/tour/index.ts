@@ -1,7 +1,7 @@
 /**
  * The guided feature tour. Each flow is a list of steps on the real screens, each with the person who does it.
- * The visitor does the work. Next waits until the step is done, and Skip does it through the same domain
- * functions, so nobody gets stuck and the audit trail stays true.
+ * The visitor does the work, and the tour moves on when it sees the step is done, even if they did it in another
+ * order. Next also works, and Skip does the step through the same domain functions, so nobody gets stuck.
  */
 import { z } from "zod";
 import { STAFF, type StaffActor } from "../core/actors";
@@ -25,6 +25,8 @@ const varsSchema = z.object({
   ref: z.string().optional(),
   partnerId: z.number().optional(),
   rateId: z.string().optional(),
+  /** The first draft was submitted before it was fixed, so the fix is a new ad. */
+  early: z.boolean().optional(),
 });
 type Vars = z.infer<typeof varsSchema>;
 export const tourStateSchema = z.object({
@@ -59,8 +61,8 @@ interface Step {
   target: (vars: Vars) => string;
   /** Whether the visitor has done it, and what to say when they have not. Left out when there is nothing to do but look. */
   check?: { done: (vars: Vars) => Promise<boolean>; waiting: string };
-  /** The same, for work that is never saved: a data-tour value that is on screen once it is done. */
-  shows?: { target: string; waiting: string };
+  /** The same, for work that is never saved: a data-tour value that is on screen once it is done. `stay` leaves it to the visitor to move on. */
+  shows?: { target: string; waiting: string; stay?: boolean };
   /** Brings the data to the point this step needs, when the step before was skipped. */
   enter?: (vars: Vars) => Promise<Partial<Vars> | void>;
 }
@@ -197,22 +199,25 @@ const FLOWS: Record<FlowId, Flow> = {
         tasks: () => [
           { text: "Choose Credit card as the product and Social as the channel." },
           { text: "Paste this into Ad copy:", copy: checkedAd().body },
-          { text: "Press Check draft. The AI can take up to a minute." },
-          { text: "Read the findings that appear beside the form." },
+          { text: "Press Check draft. The AI can take up to a minute. Don't submit it yet." },
         ],
         notice: "Each finding quotes the exact words, names its source and suggests a fix. It also says whether a fixed rule or the AI found it.",
         shows: { target: "check-result", waiting: "The draft hasn't been checked yet." },
       },
       {
         title: "Fix it and check again", as: "maya", path: () => "/submit", target: () => "ad-form",
-        tasks: async () => {
+        // Submitting the first draft must not skip the fix, or count as submitting the fixed ad.
+        enter: async (vars) => (await submittedRef(vars) ? { early: true, ref: undefined, startedAt: Date.now() } : { early: false }),
+        tasks: async ({ early }) => {
           const { body, disclosures } = await cardText("Move your balance and save.");
           return [
+            { text: early ? "You already submitted that draft, so fix it as a new ad. Choose Credit card and Social." : "Read the findings beside the form. Keep Credit card and Social selected." },
             { text: "Replace the ad copy with this:", copy: body },
             { text: "Paste this into Disclosures:", copy: disclosures },
-            { text: "Press Check again." },
+            { text: early ? "Press Check draft." : "Press Check again." },
           ];
         },
+        shows: { target: "check-result", waiting: "The fixed draft hasn't been checked yet." },
         notice: "The serious findings should be gone. Without this check, they would have cost a round of email with compliance.",
       },
       {
@@ -227,7 +232,12 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "See what the reviewer gets", as: "priya", path: adPath, target: () => "findings",
-        tasks: () => [{ text: "Look at the same ad as its reviewer." }, { text: "Compare the findings with what Maya saw." }],
+        tasks: () => [
+          { text: "You are now the reviewer, on the ad you just submitted." },
+          { text: "Compare the findings with what Maya saw. If the AI check is still running, wait a moment." },
+          { text: "Decide any open findings, then press Approve. The next ad opens." },
+        ],
+        check: { done: async (vars) => !isReviewable((await detailOf(vars)).asset.status), waiting: "The ad hasn't been decided yet." },
         notice: "The check runs again on the submitted version, so the reviewer never depends on the marketer's result.",
         enter: async (vars) => ensureSubmitted(vars, { ...checkedAd(), ...await cardText("Move your balance and save.") }),
       },
@@ -294,8 +304,8 @@ const FLOWS: Record<FlowId, Flow> = {
         ],
         notice: "Numbers in the ad copy match the findings. A dismissal always needs a reason, and it stays on record.",
         check: {
-          done: async (vars) => await sentBack(vars) || (await detailOf(vars)).findings.every(({ decision, severity }) => decision !== "open" || severity !== "high"),
-          waiting: "Some high findings still need a decision.",
+          done: async (vars) => await sentBack(vars) || (await detailOf(vars)).findings.every(({ decision }) => decision !== "open"),
+          waiting: "Some findings still need a decision.",
         },
       },
       {
@@ -400,7 +410,7 @@ const FLOWS: Record<FlowId, Flow> = {
           { text: "Ruth would send this link to the partner. Here, press Next to open it as the partner." },
         ],
         notice: "Each partner has its own link. Replace link cuts off the old one at once.",
-        shows: { target: "partner-link", waiting: "The link isn't showing yet." },
+        shows: { target: "partner-link", waiting: "The link isn't showing yet.", stay: true },
       },
       {
         title: "Open the portal as the partner", as: "partner", path: portal, target: adTarget,
@@ -519,6 +529,22 @@ export async function waitingFor({ flow, step, vars }: NonNullable<TourState["ac
   return check && !(await check.done(vars)) ? check.waiting : null;
 }
 
+/**
+ * The step to open because the visitor has done the current one, or a later one. Null when there is nothing to move on from.
+ * Finishing the last step returns the last step itself.
+ */
+export async function progress({ flow, step, vars }: NonNullable<TourState["active"]>): Promise<number | null> {
+  const { steps } = FLOWS[flow];
+  // The first draft of the check flow is meant to be fixed, so submitting it only leads to the fix.
+  if (flow === "check" && step === 0) return await submittedRef(vars) ? 1 : null;
+  const known = { ...vars, ref: await submittedRef(vars) };
+  for (let index = steps.length - 1; index >= step; index--) {
+    // Later steps may ask about an ad that does not exist yet.
+    if (await steps[index].check?.done(known).catch(() => false)) return Math.min(index + 1, steps.length - 1);
+  }
+  return null;
+}
+
 /** Where the current step happens, and the staff member to switch to. Null means no switch: partners have no staff account. */
 export async function placeOf({ flow, step, vars }: NonNullable<TourState["active"]>): Promise<{ href: string; staffId: string | null }> {
   const { path, as } = FLOWS[flow].steps[step] ?? FLOWS[flow].steps[0];
@@ -529,6 +555,12 @@ export interface TourView {
   flows: { id: FlowId; title: string; summary: string; steps: number; done: boolean }[];
   active: null | {
     flow: FlowId; title: string; index: number; href: string; staffId: string | null; target: string; tasks: Task[]; shows: Step["shows"] | null;
+    /** Whether to ask /api/tour if this step, or a later one, is done. */
+    watched: boolean;
+    /** Whether the tour moves on when this step is done. */
+    auto: boolean;
+    /** The next step's screen, when opening it is all that is left to do here. */
+    nextHref: string | null;
     steps: { title: string; who: string; role: string; notice: string }[];
   };
 }
@@ -544,6 +576,9 @@ export async function tourView({ active, done }: TourState): Promise<TourView> {
       flows,
       active: {
         flow: active.flow, title, index, ...await placeOf({ ...active, step: index }), target: steps[index].target(active.vars), tasks: await steps[index].tasks(active.vars), shows: steps[index].shows ?? null,
+        watched: steps.slice(index).some(({ check }) => check),
+        auto: Boolean(steps[index].check || (steps[index].shows && !steps[index].shows.stay)),
+        nextHref: !steps[index].check && steps[index + 1] ? await steps[index + 1].path(active.vars) : null,
         steps: steps.map(({ title, as, notice }) => {
           const person = as === "partner" ? { name: partnerName, role: "affiliate" } : staffActor(as);
           return { title, who: person.name, role: person.role, notice };

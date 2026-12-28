@@ -5,7 +5,8 @@ import { getAsset, parseRef, submitAsset } from "../core/assets";
 import { closeDb, db, rows } from "../core/db";
 import { resetDatabase, sampleAd, staff } from "../core/testing";
 import { getRates } from "../rates";
-import { FLOW_IDS, moveTo, parseTour, placeOf, startFlow, tourView, waitingFor, type FlowId } from "./index";
+import { requestChanges } from "../review";
+import { FLOW_IDS, moveTo, parseTour, placeOf, progress, startFlow, tourView, waitingFor, type FlowId } from "./index";
 
 beforeEach(async () => { await resetDatabase(); await seed(); });
 afterAll(closeDb);
@@ -57,6 +58,26 @@ describe("skipped steps", () => {
     const { active } = await walk("review");
     const { findings, versions } = await adOf(active.vars.ref!);
     expect(findings.find(({ versionId }) => versionId === versions[0].id)?.prior?.reason).toMatch(/campaign/);
+  });
+  it("moves on from work done in another order", async () => {
+    // Submitting the faulty draft leads to the fix, and the fixed ad must then be a new one.
+    const check = await startFlow("check");
+    expect(await progress(check)).toBeNull();
+    await submitAsset({ ...sampleAd, title: "Faulty draft" }, staff("maya"));
+    expect(await progress(check)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const fix = await moveTo(check, 1);
+    expect((await tourView({ active: fix, done: [] })).active!.tasks[0].text).toMatch(/already submitted/);
+    expect(await progress(fix)).toBeNull();
+    await submitAsset({ ...sampleAd, title: "Fixed ad" }, staff("maya"));
+    expect(await progress(fix)).toBe(3);
+    expect((await adOf((await moveTo(fix, 3)).vars.ref!)).asset.title).toBe("Fixed ad");
+
+    const review = await startFlow("review");
+    const { versions } = await adOf(review.vars.ref!);
+    await requestChanges(versions[0].id, "Please fix the offer.", staff("priya"));
+    expect(await progress(review)).toBe(2);
+    expect(await progress({ ...review, step: 2 })).toBeNull();
   });
   it("keeps work done by hand", async () => {
     const first = await moveTo(await startFlow("review"), 4);

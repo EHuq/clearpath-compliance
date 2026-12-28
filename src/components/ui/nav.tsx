@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 import { switchRole } from "@/app/actions";
 
 const LINKS = [
-  ["/", "Queue"], ["/submit", "Submit an ad"], ["/assets", "All ads"], ["/partners", "Partners"],
-  ["/rates", "Rates"], ["/audit", "Audit trail"], ["/dashboard", "Dashboard"],
+  ["/dashboard", "Dashboard"], ["/", "Queue"], ["/assets", "All ads"], ["/submit", "Submit an ad"],
+  ["/partners", "Partners"], ["/rates", "Rates"], ["/audit", "Audit trail"],
 ] as const;
 
 export function TopBar({ staff, currentId }: { staff: { id: string; name: string; role: string }[]; currentId: string }) {

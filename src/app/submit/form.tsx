@@ -25,7 +25,7 @@ export function SubmitForm() {
   const [busy, setBusy] = useState<"check" | "submit" | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [edits, setEdits] = useState(0);
-  const [check, setCheck] = useState<{ result: DraftCheck; edits: number } | null>(null);
+  const [check, setCheck] = useState<{ result: DraftCheck; edits: number; run: number } | null>(null);
   const [hasImage, setHasImage] = useState(false);
   const errors = failure?.fields ?? {};
 
@@ -58,7 +58,7 @@ export function SubmitForm() {
         setFailure(saved);
       } else {
         const checked = await checkDraftAction(data);
-        if (checked.ok) setCheck({ result: checked.data, edits });
+        if (checked.ok) setCheck((last) => ({ result: checked.data, edits, run: (last?.run ?? 0) + 1 }));
         else setFailure(checked);
       }
     } catch {
@@ -125,7 +125,7 @@ export function SubmitForm() {
         </div>
         <p className="small muted">Checking saves nothing. You can submit with open findings if you disagree with them.</p>
       </form>
-      <CheckResult check={check?.result ?? null} outdated={check !== null && check.edits !== edits} checking={busy === "check"} headingRef={results} />
+      <CheckResult check={check?.result ?? null} run={check?.run ?? 0} outdated={check !== null && check.edits !== edits} checking={busy === "check"} headingRef={results} />
     </div>
   );
 }

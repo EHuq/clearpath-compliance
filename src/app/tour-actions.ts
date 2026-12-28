@@ -5,7 +5,7 @@ import { z } from "zod";
 import { currentStaff, STAFF_COOKIE } from "@/lib/core/actors";
 import { AppError, toResult } from "@/lib/core/errors";
 import type { Result } from "@/lib/core/types";
-import { FLOW_IDS, moveTo, parseTour, placeOf, startFlow, TOUR_COOKIE, waitingFor, type TourState } from "@/lib/tour";
+import { FLOW_IDS, moveTo, parseTour, placeOf, progress, startFlow, TOUR_COOKIE, waitingFor, type TourState } from "@/lib/tour";
 
 const COOKIE = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" } as const;
 
@@ -39,7 +39,7 @@ export async function goToStepAction(step: number, here: string, skip = false): 
   return toResult(async () => {
     const state = await readTour();
     if (!state.active) throw new AppError("not_found", "This walkthrough has ended. Choose a feature to start again.");
-    const waiting = step > state.active.step && !skip ? await waitingFor(state.active) : null;
+    const waiting = step > state.active.step && !skip && await progress(state.active) === null ? await waitingFor(state.active) : null;
     if (waiting) return waiting;
     return open({ ...state, active: await moveTo(state.active, z.number().int().parse(step)) }, String(here));
   });

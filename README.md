@@ -24,7 +24,7 @@ The AI never approves or rejects anything. A person makes every decision.
 
 Open the [live demo](https://clearpath-compliance-mu.vercel.app). There is no login.
 
-**Start with the Feature tour on the left.** Choose one of the seven features, and it opens the right screens, switches person for you and lists what to do, with sample text to copy. You do the work yourself, and **Next** checks that each step is done.
+**Start with the Feature tour on the left.** Choose one of the seven features, and it opens the right screens, switches person for you and lists what to do, with sample text to copy. You do the work yourself, and the tour moves on when each step is done.
 
 To explore without it, switch people with **Viewing as** in the header:
 

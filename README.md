@@ -22,7 +22,11 @@ The AI never approves or rejects anything. A person makes every decision.
 
 ## Try it in five minutes
 
-Open the [live demo](https://clearpath-compliance-mu.vercel.app). There is no login. Switch people with **Viewing as** in the header.
+Open the [live demo](https://clearpath-compliance-mu.vercel.app). There is no login.
+
+**Start with the Feature tour on the left.** Choose one of the seven features, and it opens the right screens, switches person for you and lists what to do, with sample text to copy. You do the work yourself, and **Next** checks that each step is done.
+
+To explore without it, switch people with **Viewing as** in the header:
 
 1. **Maya, marketer:** open **Submit an ad**. Choose Credit card and Social, paste `0% APR! Guaranteed approval and no hidden fees.`, and press **Check draft**. Then submit it.
 2. **Priya, reviewer:** open **Everyday card comparison** from the queue. Compare the versions, accept or dismiss the findings, and request changes. The next ad opens by itself.

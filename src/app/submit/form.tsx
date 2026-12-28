@@ -79,7 +79,7 @@ export function SubmitForm() {
 
   return (
     <div className="split">
-      <form ref={form} className="panel stack" noValidate onSubmit={send} aria-label="Ad details"
+      <form ref={form} className="panel stack" data-tour="ad-form" noValidate onSubmit={send} aria-label="Ad details"
         onChange={(event) => { if (CHECKED_FIELDS.includes((event.target as unknown as HTMLInputElement).name)) setEdits((count) => count + 1); }}>
         <Field name="title" label="Title" error={errors.title}>
           <input {...fieldProps("title", errors.title)} maxLength={140} autoComplete="off" />

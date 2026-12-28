@@ -110,7 +110,7 @@ export function VersionCompare({ before, after, beforeFindings, afterFindings, i
   const textChanged = [diffText(before.body, after.body), diffText(before.disclosures, after.disclosures)].some((parts) => parts.some((part) => part.kind !== "same"));
   const lostAi = after.checkStatus === "rules_only" && fixed.some((finding) => finding.origin === "ai");
   return (
-    <section className="panel stack" aria-label={`Changes from version ${before.number} to version ${after.number}`}>
+    <section className="panel stack" data-tour="compare" aria-label={`Changes from version ${before.number} to version ${after.number}`}>
       <div className="stack-tight">
         <h2>Changes since version {before.number}</h2>
         {after.changeNote && <p><span className="label">What changed:</span> {after.changeNote}</p>}

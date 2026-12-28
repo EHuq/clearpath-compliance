@@ -17,7 +17,7 @@ export function WeeklyChart({ weeks }: { weeks: Metrics["weekly"] }) {
   const top = Math.ceil(max / step) * step;
   const ticks = Array.from({ length: top / step + 1 }, (_, index) => index * step);
   return (
-    <section className={`panel stack ${styles.shrink}`} aria-labelledby="weekly-title">
+    <section className={`panel stack ${styles.shrink}`} aria-labelledby="weekly-title" data-tour="weekly">
       <div className="row">
         <h2 id="weekly-title">Ads per week</h2>
         <ul className={styles.legend}>

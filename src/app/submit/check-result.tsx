@@ -18,7 +18,7 @@ export function CheckResult({ check, outdated, checking, headingRef }: { check: 
   const { findings } = check;
   const counts = SEVERITIES.map((severity) => ({ severity, count: findings.filter((finding) => finding.severity === severity).length })).filter(({ count }) => count > 0);
   return (
-    <section className="stack" aria-label="Check results">
+    <section className="stack" aria-label="Check results" data-tour="check-result">
       <div className="stack-tight">
         <h2 ref={headingRef} tabIndex={-1}>{findings.length === 0 ? "No problems found" : `${findings.length} ${findings.length === 1 ? "finding" : "findings"}`}</h2>
         <p className="muted">

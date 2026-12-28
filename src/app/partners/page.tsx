@@ -25,7 +25,7 @@ export default async function PartnersPage() {
             </thead>
             <tbody>
               {partners.map((partner) => (
-                <tr key={partner.id}>
+                <tr key={partner.id} data-tour={`partner-${partner.id}`}>
                   <td><strong>{partner.name}</strong>{!partner.active && " (inactive)"}<div className="small muted">{partner.contactEmail}</div></td>
                   <td className="num">{partner.total}</td><td className="num">{partner.waiting}</td><td className="num">{partner.changesRequested}</td><td className="num">{partner.approved}</td>
                   <td className="num">{partner.firstPassRate === null ? "None decided" : `${Math.round(partner.firstPassRate * 100)}%`}</td>

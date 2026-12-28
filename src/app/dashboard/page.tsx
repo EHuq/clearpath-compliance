@@ -41,7 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}>How fast ads get through review, and where they wait.</PageHead>
       <Notice>These figures come from sample data, plus anything done in this demo. They do not measure a real team.</Notice>
 
-      <dl className={`grid-2 ${styles.stats}`}>
+      <dl className={`grid-2 ${styles.stats}`} data-tour="stats">
         <Stat label="Median time to approval" value={duration(metrics.medianHoursToApproval)} note="First submission to first approval" />
         <Stat label="Of that, waiting on compliance" value={duration(metrics.medianHoursWaiting)} note="Median time in review. The rest is with the submitter" />
         <Stat label="Approved first time" value={firstPassRate === null ? NONE : percent(firstPassRate)} note={medianRounds === null ? "No approvals in this period" : `Median ${count(medianRounds, "version")} per ad`} />
@@ -50,7 +50,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <WeeklyChart weeks={metrics.weekly} />
 
-      <div className={`grid-2 ${styles.shrink}`}>
+      <div className={`grid-2 ${styles.shrink}`} data-tour="bottlenecks">
         <section className={`stack-tight ${styles.shrink}`}>
           <h2>Open now</h2>
           <div className="table-wrap">

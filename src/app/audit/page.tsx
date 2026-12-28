@@ -27,11 +27,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHead title="Audit trail" actions={result.ok && events.length > 0 && <a className="button" href={href("/api/export")}>Export {filtered ? "these results" : "all"} as CSV</a>}>
+      <PageHead title="Audit trail" actions={result.ok && events.length > 0 && <a className="button" data-tour="export" href={href("/api/export")}>Export {filtered ? "these results" : "all"} as CSV</a>}>
         Every action on every ad, with who did it and when. Records can&apos;t be edited or deleted.
       </PageHead>
 
-      <form className="panel stack" action="/audit" key={href("")}>
+      <form className="panel stack" data-tour="filters" action="/audit" key={href("")}>
         <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))" }}>
           <Field name="ad" label="Ad number" error={errors.ad}><input {...fieldProps("ad", errors.ad)} placeholder="CP-1001" defaultValue={query.ad} /></Field>
           <Field name="action" label="Action" error={errors.action}>

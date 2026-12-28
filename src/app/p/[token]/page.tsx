@@ -26,7 +26,7 @@ export default async function PartnerPortalPage({ params }: { params: Promise<{ 
             <thead><tr><th scope="col">Ad</th><th scope="col">Status</th><th scope="col">Product</th><th scope="col">Launch date</th></tr></thead>
             <tbody>
               {ads.map((ad) => (
-                <tr key={ad.id}>
+                <tr key={ad.id} data-tour={`ad-${ad.ref}`}>
                   <td><Link href={`${home}/ads/${ad.ref}`}>{ad.title}</Link><div className="small muted">{ad.ref}</div></td>
                   <td><StatusBadge status={ad.status} /></td>
                   <td>{PRODUCT_LABEL[ad.product]}</td>

@@ -157,7 +157,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
         </div>
 
         <div className="stack">
-          <section className="stack" aria-labelledby="findings-title">
+          <section className="stack" aria-labelledby="findings-title" data-tour="findings">
             <h2 id="findings-title">{shown === current ? "Findings" : "What to fix"} ({shown.length})</h2>
             <CheckState version={latest} status={check} canRetry={reviewable && can(me, "check.retry")} />
             {shown.length === 0 ? (

@@ -1,0 +1,127 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Field, fieldProps, Notice } from "@/components/ui";
+import type { ApprovalState } from "@/lib/review";
+import type { Finding, Result } from "@/lib/core/types";
+import { approveAction, decideFindingAction, requestChangesAction, retryCheckAction, withdrawAction, type Choice } from "./actions";
+import { useSend } from "./use-send";
+
+/** Accept, dismiss with a reason, or undo. */
+export function FindingControls({ finding }: { finding: Pick<Finding, "id" | "decision" | "prior"> }) {
+  const { pending, failure, send } = useSend();
+  const [dismissing, setDismissing] = useState(false);
+  const [reason, setReason] = useState("");
+  const group = useRef<HTMLDivElement>(null);
+  const acted = useRef(false);
+  const field = `reason-${finding.id}`;
+
+  // The pressed button disappears after a decision, so move focus to its replacement.
+  useEffect(() => {
+    if (acted.current) group.current?.querySelector("button")?.focus();
+    acted.current = false;
+  }, [finding.decision]);
+
+  const decide = (choice: Choice) => {
+    acted.current = true;
+    send(() => decideFindingAction(finding.id, choice), () => setDismissing(false));
+  };
+
+  return (
+    <div ref={group} className="stack-tight">
+      {finding.decision !== "open" ? (
+        <div className="row"><button type="button" className="button button-small" disabled={pending} onClick={() => decide({ decision: "open" })}>{pending ? "Saving…" : "Undo"}</button></div>
+      ) : dismissing ? (
+        <form className="stack-tight" onSubmit={(event) => { event.preventDefault(); decide({ decision: "dismissed", reason }); }}>
+          <Field name={field} label="Why is this not a problem?" error={failure?.fields?.reason}>
+            <input {...fieldProps(field, failure?.fields?.reason)} autoFocus maxLength={2000} value={reason} onChange={(event) => setReason(event.target.value)} />
+          </Field>
+          <div className="row">
+            <button className="button button-small button-primary" disabled={pending}>{pending ? "Saving…" : "Dismiss finding"}</button>
+            <button type="button" className="button button-small" disabled={pending} onClick={() => setDismissing(false)}>Cancel</button>
+          </div>
+        </form>
+      ) : (
+        <div className="row">
+          <button type="button" className="button button-small" disabled={pending} onClick={() => decide({ decision: "accepted" })}>{pending ? "Saving…" : "Accept: must be fixed"}</button>
+          <button type="button" className="button button-small" disabled={pending} onClick={() => setDismissing(true)}>Dismiss…</button>
+          {finding.prior && <button type="button" className="button button-small" disabled={pending} onClick={() => { setReason(finding.prior!.reason); setDismissing(true); }}>Reuse earlier reason…</button>}
+        </div>
+      )}
+      {failure && !failure.fields?.reason && <Notice tone="error">{failure.error}</Notice>}
+    </div>
+  );
+}
+
+/** Approve or send back, then open the next ad. */
+export function DecisionPanel({ assetId, assetRef, versionId, state }: { assetId: number; assetRef: string; versionId: number; state: ApprovalState }) {
+  const router = useRouter();
+  const { pending, failure, send } = useSend();
+  const [note, setNote] = useState("");
+  const [acknowledged, setAcknowledged] = useState(false);
+  const open = (next: string | null) => router.push(`/assets/${next ?? assetRef}?decided=${assetRef}`);
+  const decide = (work: () => Promise<Result<string | null>>) => send(work, open);
+  const waiting = [...state.blockers, ...(state.canApprove && state.needsAiAcknowledgement && !acknowledged ? ["Tick the box above to approve without the AI check."] : [])];
+
+  return (
+    <section className="panel stack" aria-labelledby="decision-title">
+      <h2 id="decision-title">Decision</h2>
+      <Field name="note" label="Note to the submitter" hint="Optional if you accepted a finding or are approving." error={failure?.fields?.note}>
+        <textarea {...fieldProps("note", failure?.fields?.note, "hint")} style={{ minHeight: 84 }} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />
+      </Field>
+      {state.needsAiAcknowledgement && (
+        <label className="row"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I reviewed this without the AI check</label>
+      )}
+      {waiting.length > 0 && (
+        <div id="approve-blockers" className="small">
+          <p className="label">Before you can approve:</p>
+          <ul>{waiting.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul>
+        </div>
+      )}
+      {failure && !failure.fields?.note && <Notice tone="error">{failure.error}</Notice>}
+      <div className="row">
+        <button type="button" className="button button-primary" disabled={pending || waiting.length > 0} aria-describedby={waiting.length > 0 ? "approve-blockers" : undefined}
+          onClick={() => decide(() => approveAction(assetId, versionId, { note, acknowledgeNoAi: acknowledged }))}>{pending ? "Saving…" : "Approve"}</button>
+        <button type="button" className="button button-danger" disabled={pending} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
+      </div>
+    </section>
+  );
+}
+
+/** Reloads the page's data while the AI check runs. Text being typed is kept. */
+export function RefreshWhileRunning() {
+  const router = useRouter();
+  useEffect(() => {
+    const timer = setInterval(() => router.refresh(), 4_000);
+    return () => clearInterval(timer);
+  }, [router]);
+  return null;
+}
+
+export function RetryCheck({ versionId }: { versionId: number }) {
+  const { pending, failure, send } = useSend();
+  return (
+    <div className="stack-tight">
+      <div><button type="button" className="button button-small" disabled={pending} onClick={() => send(() => retryCheckAction(versionId))}>{pending ? "Starting…" : "Run the AI check again"}</button></div>
+      {failure && <Notice tone="error">{failure.error}</Notice>}
+    </div>
+  );
+}
+
+/** Closes an ad that is no longer needed. Asks once more first, because it cannot be undone. */
+export function Withdraw({ assetId }: { assetId: number }) {
+  const { pending, failure, send } = useSend();
+  const [asking, setAsking] = useState(false);
+  return (
+    <div className="stack-tight">
+      {asking ? (
+        <div className="row">
+          <span>Withdraw this ad? This can&apos;t be undone.</span>
+          <button type="button" className="button button-small button-danger" autoFocus disabled={pending} onClick={() => send(() => withdrawAction(assetId))}>{pending ? "Withdrawing…" : "Yes, withdraw"}</button>
+          <button type="button" className="button button-small" disabled={pending} onClick={() => setAsking(false)}>Keep it</button>
+        </div>
+      ) : <div><button type="button" className="button button-small" onClick={() => setAsking(true)}>Withdraw this ad</button></div>}
+      {failure && <Notice tone="error">{failure.error}</Notice>}
+    </div>
+  );
+}

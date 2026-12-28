@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
 import { cookies } from "next/headers";
-import { SwitchBanner, Tour } from "@/components/tour";
+import { Tour } from "@/components/tour";
 import { Menu } from "@/components/ui/nav";
 import { savedWidth } from "@/components/ui/panels";
 import { currentStaff, STAFF } from "@/lib/core/actors";
@@ -31,7 +31,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <div className="shell" style={{ "--tour-width": `${tourWidth}px`, "--menu-width": `${menuWidth}px` } as CSSProperties}>
           <Tour view={view} staffId={me.id} panel={panel === "open" || panel === "closed" ? panel : "auto"} width={tourWidth} />
           <div className="shell-main">
-            <SwitchBanner active={view.active} />
             <div className="frame">
               <Menu staff={STAFF} currentId={me.id} width={menuWidth} />
               <div className="content"><main id="main" className="page">{children}</main></div>

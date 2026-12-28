@@ -102,20 +102,6 @@ function CopyText({ text }: { text: string }) {
   );
 }
 
-/** Says who the visitor is now acting as, whenever a step belongs to someone else than the step before. */
-export function SwitchBanner({ active }: { active: TourView["active"] }) {
-  if (!active) return null;
-  const { who, role } = active.steps[active.index];
-  const before = active.steps[active.index - 1];
-  if (before?.who === who) return null;
-  return (
-    <div key={`${active.flow}-${active.index}`} className={styles.banner} data-banner role="status">
-      <strong>You are now {who}, {role}</strong>
-      <span>{before ? `The tour switched you from ${before.who}.` : "The tour chose this person for you."}{role === "affiliate" && " This is what an outside partner sees."}</span>
-    </div>
-  );
-}
-
 export function Tour({ view, staffId, panel: savedPanel, width }: { view: TourView; staffId: string; panel: Panel; width: number }) {
   const { flows, active } = view;
   const path = usePathname();
@@ -225,7 +211,7 @@ export function Tour({ view, staffId, panel: savedPanel, width }: { view: TourVi
                     ) : (
                       <div className={`stack-tight ${styles.now}`}>
                         <strong>{item.title}</strong>
-                        <p className="small"><span className="badge">You are {item.who}, {item.role}</span></p>
+                        <p className="small"><span className={`badge${active.steps[index - 1]?.who === item.who ? "" : ` ${styles.switched}`}`}>You are {item.who}, {item.role}</span></p>
                         <ul className={styles.tasks}>
                           {active.tasks.map((task) => <li key={task.text}>{task.text}{task.copy && <CopyText key={task.copy} text={task.copy} />}</li>)}
                         </ul>

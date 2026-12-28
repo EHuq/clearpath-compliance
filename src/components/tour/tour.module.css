@@ -37,11 +37,10 @@ button.flow, button.step { cursor: pointer; }
 .opener:focus-visible { outline-offset: -3px; }
 .opener[data-panel="closed"] { display: flex; }
 
-.banner { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; padding: 14px 32px; background: var(--mustard); }
-.banner strong { font-size: 1.1rem; }
+/* Flashes with the name in the menu when a step belongs to someone else. */
 @media (prefers-reduced-motion: no-preference) {
-  .banner { animation: arrive 1.4s ease-out; }
-  @keyframes arrive { 0% { transform: translateY(-100%); } 25% { transform: none; background: #ffd84d; } 100% { background: var(--mustard); } }
+  .switched { animation: switched 0.7s 3; }
+  @keyframes switched { 50% { box-shadow: 0 0 0 6px var(--mustard); } }
 }
 
 /* No room beside the page: a sheet at the bottom, shut until someone opens it. */
@@ -55,4 +54,3 @@ button.flow, button.step { cursor: pointer; }
   .opener[data-panel="auto"] { display: flex; }
   .tour:not([data-panel="open"]) ~ :global(.shell-main) { padding-bottom: 44px; }
 }
-@media (max-width: 560px) { .banner { padding-inline: 16px; } }

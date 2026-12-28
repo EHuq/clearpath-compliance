@@ -21,9 +21,7 @@ summary { cursor: pointer; }
 
 /* Shell */
 .shell { display: flex; align-items: flex-start; }
-.shell-main { --top: 0px; flex: 1; min-width: 0; min-height: 100dvh; container: shell / inline-size; }
-/* The tour's banner stays at the top, so other fixed parts start below it. */
-.shell-main:has(> [data-banner]) { --top: 53px; }
+.shell-main { flex: 1; min-width: 0; min-height: 100dvh; container: shell / inline-size; }
 .frame { min-height: 100dvh; }
 .frame:has(> .menu) { display: grid; grid-template-columns: var(--menu-width) minmax(0, 1fr); }
 /* The edge of a side panel. It lies on the border, so it takes no room. */
@@ -34,13 +32,13 @@ summary { cursor: pointer; }
 .resizer:focus-visible { outline: none; }
 .frame > .menu, .frame > .resizer { grid-area: 1 / 1; }
 .frame > .menu ~ .content { grid-area: 1 / 2; }
-.frame > .resizer { justify-self: end; margin-right: -4px; top: var(--top); height: calc(100dvh - var(--top)); z-index: 3; }
+.frame > .resizer { justify-self: end; margin-right: -4px; top: 0; height: 100dvh; z-index: 3; }
 .content { min-width: 0; container: content / inline-size; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: var(--surface); padding: 8px 12px; z-index: 10; }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .brand { color: var(--ink); font-weight: 700; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
-.menu { position: sticky; top: var(--top); height: calc(100dvh - var(--top)); overflow-y: auto; background: var(--sepia-tint); padding: 24px 12px 16px; display: flex; flex-direction: column; gap: 20px; }
+.menu { position: sticky; top: 0; height: 100dvh; overflow-y: auto; background: var(--sepia-tint); padding: 24px 12px 16px; display: flex; flex-direction: column; gap: 20px; }
 .menu .brand { padding: 0 10px; font-size: 1.05rem; }
 .nav { display: grid; gap: 2px; }
 .nav a { display: flex; align-items: center; min-height: 38px; padding: 0 10px; border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; }

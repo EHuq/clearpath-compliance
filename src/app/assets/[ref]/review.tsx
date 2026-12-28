@@ -93,8 +93,8 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
     <article className={styles.review}>
       <PageHead title={asset.title} actions={<StatusBadge status={asset.status} />} />
       <Facts items={[
-        ["Ad number", asset.ref], ["Product", PRODUCT_LABEL[asset.product]], ["Channel", CHANNEL_LABEL[asset.channel]],
-        ["From", asset.partnerName ? `${asset.partnerName} (affiliate)` : asset.submitterName], ["Launch", formatDay(asset.launchDate)], ["Reviewer", deciding ? <AssignControl key={asset.assignedTo} assetId={asset.id} adRef={asset.ref} assignedTo={asset.assignedTo} people={REVIEWERS} /> : assignee ?? "Unassigned"],
+        ["Ad number", asset.ref, "whole"], ["Product", PRODUCT_LABEL[asset.product]], ["Channel", CHANNEL_LABEL[asset.channel]],
+        asset.partnerName ? ["Affiliate", asset.partnerName] : ["From", asset.submitterName], ["Launch", formatDay(asset.launchDate), "whole"], ["Reviewer", deciding ? <AssignControl key={asset.assignedTo} assetId={asset.id} adRef={asset.ref} assignedTo={asset.assignedTo} people={REVIEWERS} /> : assignee ?? "Unassigned"],
       ]} />
 
       {/* A note on an older version is still useful while the next one is reviewed. */}

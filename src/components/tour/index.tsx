@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { endTourAction, goToStepAction, startTourAction } from "@/app/tour-actions";
 import { Notice } from "@/components/ui";
+import { Resizer } from "@/components/ui/resizer";
 import type { Result } from "@/lib/core/types";
 import type { TourView } from "@/lib/tour";
 import styles from "./tour.module.css";
@@ -115,7 +116,7 @@ export function SwitchBanner({ active }: { active: TourView["active"] }) {
   );
 }
 
-export function Tour({ view, staffId, panel: savedPanel }: { view: TourView; staffId: string; panel: Panel }) {
+export function Tour({ view, staffId, panel: savedPanel, width }: { view: TourView; staffId: string; panel: Panel; width: number }) {
   const { flows, active } = view;
   const path = usePathname();
   const [panel, setPanel] = useState(savedPanel);
@@ -267,6 +268,7 @@ export function Tour({ view, staffId, panel: savedPanel }: { view: TourView; sta
           </div>
         )}
       </aside>
+      <Resizer panel="tour" width={width} className={styles.edge} />
     </>
   );
 }

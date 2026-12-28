@@ -41,7 +41,7 @@ flowchart LR
 | Audit trail | Written in the same transaction; the database blocks edits | History cannot drift from the data |
 | Earlier dismissals | Shown on a new version, but the finding opens again | "No hidden fees" may be true in version 1 and false in version 2 |
 | Images | Stored in Postgres, 3 MB limit | No second service to set up, and it fits Vercel's request limit |
-| Evaluator access | No login; a role switcher | Every role can be tried in seconds |
+| Demo access | No login; a role switcher | Every role can be tried in seconds |
 | Rules | One list in code, changed by pull request | Quick and reviewable; an admin screen can come later |
 
 ## The free AI model
@@ -90,7 +90,7 @@ Real accounts, email sending, live web crawling, video and audio, an admin scree
 
 | Risk | Response |
 | --- | --- |
-| Time | Foundation merged by 2:00 PM, lanes by 5:00 PM, freeze at 6:30 PM (Toronto). Lane E is cut first |
+| Time | The foundation is merged first, then the lanes run side by side. Lane E is cut first |
 | Free AI is slow, limited or changed | Rules-only mode, fallback model, cache |
 | Too many false alarms | A3 measures them; the dashboard shows how often each rule is dismissed |
 | Five lanes conflict | Each lane owns its files; shared files change only through F1's owner |

@@ -42,7 +42,7 @@ flowchart LR
 - [x] Tests cover permissions, status changes, stale versions and rollback.
 
 ### F2 First deployment
-**Owns** nothing in code. **Needs** F1, and the person's Vercel and Neon accounts.
+**Owns** nothing in code. **Needs** F1, and Vercel and Neon accounts.
 
 - [x] The public URL loads with sample data, and pushes to `main` deploy.
 

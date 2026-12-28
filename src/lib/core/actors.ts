@@ -7,7 +7,7 @@ export type StaffActor = Extract<Actor, { kind: "staff" }>;
 export const SYSTEM: Actor = { kind: "system", name: "ClearPath" };
 export const STAFF_COOKIE = "staff";
 
-/** Demo staff. No passwords: evaluators switch between these in the header. */
+/** Demo staff. No passwords: visitors switch between these in the menu. */
 export const STAFF: { id: string; name: string; role: StaffRole }[] = [
   { id: "maya", name: "Maya Chen", role: "marketer" },
   { id: "priya", name: "Priya Shah", role: "reviewer" },

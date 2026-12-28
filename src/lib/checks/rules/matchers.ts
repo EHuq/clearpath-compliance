@@ -2,7 +2,7 @@
 import type { CheckInput } from "../../core/types";
 import type { Matcher, RuleMatch } from "./index";
 import { scanRates } from "./percents";
-import { findSpans, isNegated, plain, sentenceAt, type Span } from "./text";
+import { findSpans, isNegated, plain, sentenceAt, STATES_LENGTH, type Span } from "./text";
 
 const FIELDS = ["body", "disclosures"] as const;
 type Field = (typeof FIELDS)[number];
@@ -112,13 +112,12 @@ const cardIntroLabel: Matcher = (input) => rates(input)
   .filter((rate) => rate.promotional && !rate.labelledIntro)
   .map((rate) => match(rate, `"${rate.quote}" is a promotional rate without "intro" beside it.`));
 
-const DURATION = /\b(?:\d+|six|nine|twelve|fifteen|eighteen)[\s-](?:months?|billing (?:cycles?|periods?)|years?)\b|\b(?:until|till|through|thru|end(?:s|ing)?|expir(?:es|ing))\s+(?:on\s+|in\s+)?(?:the end of\s+)?(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\d)/i;
 const cardIntroEnd: Matcher = (input) => {
   const first = rates(input).find((rate) => rate.promotional);
   if (!first) return [];
   const beside = rates(input).filter((rate) => rate.location === first.location);
   const gaps = [
-    ...(DURATION.test(plain(input[first.location])) ? [] : ["how long the rate lasts"]),
+    ...(STATES_LENGTH.test(plain(input[first.location])) ? [] : ["how long the rate lasts"]),
     ...(beside.some((rate) => rate.labelledApr && !rate.promotional) ? [] : ["what the APR is afterwards"]),
   ];
   const fix = gaps.length === 1 ? `Beside the first mention, say ${gaps[0]}.` : undefined; // Both missing: the rule's own fix covers it.

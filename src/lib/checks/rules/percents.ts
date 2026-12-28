@@ -1,6 +1,6 @@
 /** Finds percentages and decides which are interest rates. Owned by A1. */
 import type { PercentMention } from "./index";
-import { plain } from "./text";
+import { LIMITED_TIME, plain } from "./text";
 
 /** A mention with what the matchers need to know about its surroundings. */
 export interface ScannedPercent extends PercentMention {
@@ -26,10 +26,10 @@ const RATE_AFTER = new RegExp(`^[\\s(]*${RATE_WORDS}(?:interest\\b|rates?\\b(?!\
 const OTHER_AFTER = /^[\s(]*(?:(?:unlimited|instant|bonus|auto-?pay|rate|relationship|loyalty|balance|transfer|origination|foreign|transaction|cash|advance|intro|introductory|upfront|processing|total|minimum|extra|more|annual)[\s-]+){0,3}(?:cash ?back|cash|back|off|down|down ?payment|discounts?|reduction|fees?|bonus|rewards?|points|approval|approved|chance|odds|more|less|higher|lower|faster|online|digital|free|satisfaction|match|utili[sz]ation|ltv|loan-to-value|equity|savings|of)\b/i;
 const OTHER_BEFORE = /\b(?:(?:down ?payments?|cash ?back|discounts?|reductions?|bonus|rewards?|deposit|savings?|saves?|earns?|by|equity|utili[sz]ation)\b(?:\s*:|\s+(?:of|is|are|from|up|to|at|as|little|low|an?|extra|only|just|under|over|additional|another)\b)*|fees?(?:\s*:|\s+(?:of|is|are|up to)\b))\s*$/i;
 const RATE_BEFORE = /\b(?:rates?|interest|APRs?)\b[^%]{0,60}$|\b(?:as low as|from|start(?:s|ing)? at|at|then)\s*$/i;
-const RATE_HINT_AFTER = /^[^%]{0,40}\b(?:for (?:the |your )?(?:first )?\d+[\s-](?:months?|billing)|on (?:all |new |your )?(?:purchases|balance transfers|transfers)|interest|financing|loans?|mortgages?)\b/i;
+const RATE_HINT_AFTER = /^[^%]{0,40}\b(?:on (?:all |new |your )?(?:purchases|balance transfers|transfers)|interest|financing|loans?|mortgages?)\b/i;
 const INTRO_AFTER = /^\s*(?:[\w-]+\s+){0,2}intro(?:ductory)?\b/i;
 const INTRO_BEFORE = /\bintro(?:ductory)?\b:?\s+(?:[\w-]+:?\s+){0,3}$/i;
-const PROMO_AFTER = /^[^%]{0,40}\bfor (?:the |your |a )?(?:first |full )?(?:\d+|six|nine|twelve|fifteen|eighteen)[\s-](?:months?|billing)|^\s*(?:promotional|promo|teaser)\b/i;
+const PROMO_AFTER = new RegExp(`^[^%.!?\\n]{0,40}?(?:${LIMITED_TIME.source})|^\\s*(?:promotional|promo|teaser)\\b`, "i");
 const PROMO_BEFORE = /\b(?:promotional|promo|teaser)\s+(?:(?:rate|APR|offer|of|is)\s+){0,3}$/i;
 
 const lastSentence = (text: string) => text.slice(Math.max(...[...text.matchAll(/[.!?](?=\s)|\n/g)].map((match) => match.index + 1), 0));
@@ -60,7 +60,7 @@ export function scanPercents(original: string): ScannedPercent[] {
     const rateLabel = aprLabel ? undefined : RATE_AFTER.exec(after)?.[0];
     const counted = !aprLabel && !rateLabel && (OTHER_AFTER.test(after) || OTHER_BEFORE.test(before));
     const labelledApr = !counted && Boolean(aprLabel || (!rateLabel && APR_BEFORE.test(before)));
-    const isRate = !counted && (labelledApr || Boolean(rateLabel) || (last.value < 50 && (RATE_BEFORE.test(before) || RATE_HINT_AFTER.test(after))));
+    const isRate = !counted && (labelledApr || Boolean(rateLabel) || (last.value < 50 && (RATE_BEFORE.test(before) || RATE_HINT_AFTER.test(after) || PROMO_AFTER.test(following))));
     const labelledIntro = INTRO_AFTER.test(after) || INTRO_BEFORE.test(before);
     const label = aprLabel ?? rateLabel ?? "";
     labelEnd = last.end + label.length;
@@ -72,7 +72,7 @@ export function scanPercents(original: string): ScannedPercent[] {
         kind: isRate ? "rate" : "other", labelledApr,
         interestRate: Boolean(rateLabel) || (!labelledApr && /\binterest rates?\b[^%]*$/i.test(before)),
         labelledIntro,
-        promotional: isRate && (last.value === 0 || labelledIntro || PROMO_AFTER.test(after) || PROMO_BEFORE.test(before)),
+        promotional: isRate && (last.value === 0 || labelledIntro || PROMO_AFTER.test(following) || PROMO_BEFORE.test(before)),
       };
     });
   });

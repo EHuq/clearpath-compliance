@@ -133,6 +133,22 @@ describe("fixed rules", () => {
   ])("names only the intro terms missing from %s", (body, explanation) => {
     expect(runRules(ad({ ...card, body })).filter((finding) => finding.ruleId === "card-intro-end").map((finding) => finding.explanation)).toEqual([explanation]);
   });
+  const lengthMissing = (body: string) => runRules(ad({ ...card, body })).some((finding) => finding.ruleId === "card-intro-end" && finding.explanation.includes("how long"));
+  it.each([
+    "from january to june", "January\u2013June", "Jan. through Jun. 2027", "from January 1 to June 30, 2027", "between January and June", "from 1/1/2027 to 6/30/2027", "from 1 January to 30 June", "now through June",
+    "for 12 months", "for the first 12 billing cycles", "for twelve months", "for 15 mos.", "for your first year", "for a full year", "for 1 year", "for 90 days", "during the first six months",
+    "until June", "til June 2028", "until 6/30/28", "until the end of 2027", "through mid-June", "thru June 30th", "ending June 2028", "ends on June 30", "expires June 30", "valid to 30 June",
+  ])("reads the length of an intro rate: %s", (period) => {
+    expect(lengthMissing(`0% intro APR ${period}!`)).toBe(false);
+    expect(quotes("card-intro-label", { ...card, body: `1.99% APR ${period}!` }).length).toBe(period.startsWith("during") ? 0 : 1);
+  });
+  it("reads a length before the rate", () => { expect(lengthMissing("A 15-month intro offer: 0% APR.")).toBe(false); });
+  it.each(["on travel in June", "in 3 easy steps", "through marketing partners", "with a happy ending", "with 24/7 support", "and decisions in 2 days", "from a lender with 20 years behind it", "through 2 simple forms"])("does not mistake other words for a length: %s", (words) => {
+    expect(lengthMissing(`0% intro APR ${words}.`)).toBe(true);
+  });
+  it("keeps the ongoing APR apart from the intro period", () => {
+    expect(runRules(ad({ ...card, body: "0% intro APR from January to June, then 19.99% to 28.99% variable APR after June. No annual fee." }))).toEqual([]);
+  });
   it("asks only for the missing intro term in the fix", () => {
     const [finding] = runRules(ad({ ...card, body: "0% intro APR ending June 2028." })).filter((entry) => entry.ruleId === "card-intro-end");
     expect(finding.suggestedFix).toBe("Beside the first mention, say what the APR is afterwards.");

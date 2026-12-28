@@ -59,7 +59,7 @@ What this means for the design:
 - **Privacy.** Google may use free-tier content to improve its products, people may review it, and its [terms](https://ai.google.dev/gemini-api/terms) say not to submit confidential or personal information. The app shows "Demo: use invented ads only" on every submission form. A real company would need a paid plan.
 - **Region.** The same terms do not allow the free tier to serve users in the EEA, UK or Switzerland.
 - **Limits.** Results are cached by content. A daily limit in our own database stops a public URL from using up the quota. After that, checks continue with rules only and say so.
-- **Quality.** We have not measured this model on compliance ads. Ticket A3 does, and the README will report the result as it is.
+- **Quality.** On 30 invented ads, rules with AI caught 29 of 31 problems with 2 false alarms. See [evals/](../evals/README.md).
 
 A live call confirmed both model names on December 28, 2026.
 

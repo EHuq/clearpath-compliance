@@ -25,3 +25,17 @@ If a definition turns out to be wrong, change it here and in `src` in the same p
 - `schema.sql` runs on Postgres 16. Tests confirmed that events and submitted content cannot be edited or deleted, and that a dismissal needs a reason.
 - The stubs pass a strict TypeScript check.
 - The AI check works with a live key. Results are in [evals/](../evals/README.md).
+
+## What changed from the plan
+
+All seven features and every ticket were built. The database schema is exactly as planned. These parts differ:
+
+| Change | Why |
+| --- | --- |
+| A lead can do everything, including approving an ad they sent. The plan kept submitting and approving apart | Requested after trying the app. Such an approval is marked on the ad, in the audit trail and in the export |
+| The queue and the open ad share one screen, like an inbox. The plan had two pages | A reviewer keeps their place in the list. Giving an ad to someone else now happens on the ad; the list offers only "Assign to me" |
+| The dashboard has filters, custom metrics, a table of ads and a movable layout. The plan had fixed numbers. `getMetrics` became `getDashboard` | A team used to Excel will want its own numbers |
+| A feature tour was added | Someone new can try every feature without instructions |
+| Rules planned as "verify" were checked at the source, with exact citations | Ticket A1 asked for it |
+| The intro rate rule reads more ways of writing dates and periods | Real use showed false alarms |
+| A live ad with an outdated rate scores +80 in the queue, and its past launch date is ignored | It must come first, for the right reason |

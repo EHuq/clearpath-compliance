@@ -33,7 +33,10 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
       {justSent && <Notice tone="good">Version {latest.number} was sent for review.</Notice>}
       <div className="row"><StatusBadge status={asset.status} /><span>{NEXT_STEP[asset.status]}</span></div>
 
-      {changedRates.length > 0 && (
+      {latest.byReviewer && asset.status === "approved" && <Notice>ClearPath edited your ad before approving it. Use the wording in version {latest.number}, below.</Notice>}
+      {latest.byReviewer && (asset.status === "in_review" || asset.status === "needs_rereview") && <Notice>ClearPath is editing your ad. Version {latest.number} isn&apos;t approved yet, so please wait before you use it.</Notice>}
+
+      {!latest.byReviewer && changedRates.length > 0 && (
         <section className="stack" aria-labelledby="rates">
           <h2 id="rates">What to change</h2>
           {changedRates.map((rate) => (
@@ -72,7 +75,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
         <h2 id="versions">Versions</h2>
         {versions.map((version) => (
           <details className="panel" key={version.id} open={version.id === latest.id && !canRevise}>
-            <summary>Version {version.number}, sent {version.createdBy !== partner.name && "by ClearPath "}{formatTime(version.createdAt)}</summary>
+            <summary>Version {version.number}, {version.byReviewer ? "edited by ClearPath, " : version.createdBy === partner.name ? "sent " : "sent by ClearPath "}{formatTime(version.createdAt)}</summary>
             <div className="stack" style={{ marginTop: 12 }}>
               {version.changeNote && <p><span className="label">{version.number === 1 ? "Note for the reviewer:" : "What changed:"}</span> {version.changeNote}</p>}
               <div><p className="label">Ad copy</p><p className="pre">{version.body}</p></div>

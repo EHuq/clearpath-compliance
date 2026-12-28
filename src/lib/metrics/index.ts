@@ -111,7 +111,7 @@ function firstApproval(history: MetricEvent[]): { at: Date; hours: number; waiti
     at,
     hours: (at.getTime() - history[0].createdAt.getTime()) / HOUR,
     waiting: hoursWaitingOnCompliance(until),
-    rounds: until.filter((event) => event.type === "submitted" || event.type === "revised").length,
+    rounds: until.filter((event) => event.type === "submitted" || event.type === "revised" || event.type === "edited").length,
   };
 }
 

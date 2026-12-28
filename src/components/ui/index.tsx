@@ -72,22 +72,24 @@ export function fieldProps(name: string, error?: string, hint?: string) {
   return { id: name, name, className: "input", "aria-invalid": error ? true : undefined, "aria-describedby": describedBy || undefined };
 }
 
-/** One finding: what is wrong, the exact words, the source and the fix. Pass decision buttons as children, and `number` where the ad text refers to it. */
-export function FindingItem({ finding, number, children }: { finding: NewFinding; number?: number; children?: ReactNode }) {
+/** One finding: what is wrong, the exact words, the source and the fix. Pass decision buttons as children, and `number` where the ad text refers to it. `brief` leaves out the advice, for one that is settled. */
+export function FindingItem({ finding, number, brief, children }: { finding: NewFinding; number?: ReactNode; brief?: boolean; children?: ReactNode }) {
   const rule = getRule(finding.ruleId);
   return (
     <article className="finding">
       <div className="finding-head">
-        <h3>{number !== undefined && `${number}. `}{rule.name}</h3>
+        <h3>{number}{rule.name}</h3>
         <SeverityLabel severity={finding.severity} />
       </div>
-      {finding.quote && <blockquote><mark>{finding.quote}</mark></blockquote>}
-      <p>{finding.explanation}</p>
-      <p><span className="label">Fix:</span> {finding.suggestedFix}</p>
-      <p className="small muted">
-        {rule.url ? <a href={rule.url} target="_blank" rel="noreferrer">{rule.citation}</a> : rule.citation}
-        {finding.origin === "ai" ? ", found by AI" : ", found by a fixed rule"}
-      </p>
+      {finding.quote && <blockquote><mark className={finding.severity}>{finding.quote}</mark></blockquote>}
+      {!brief && <>
+        <p>{finding.explanation}</p>
+        <p><span className="label">Fix:</span> {finding.suggestedFix}</p>
+        <p className="small muted">
+          {rule.url ? <a href={rule.url} target="_blank" rel="noreferrer">{rule.citation}</a> : rule.citation}
+          {finding.origin === "ai" ? ", found by AI" : ", found by a fixed rule"}
+        </p>
+      </>}
       {children}
     </article>
   );

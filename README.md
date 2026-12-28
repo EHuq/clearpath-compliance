@@ -4,7 +4,7 @@ ClearPath Financial is a fictional lender that sells personal loans, credit card
 
 **[Open the live demo](https://clearpath-compliance-mu.vercel.app)**
 
-![Review screen: the queue beside an ad, with its flagged words and the decision in view](docs/review.png)
+![Review screen: the queue, the ad with its problems numbered and coloured by severity, and the findings beside it](docs/review.png)
 
 ## How it saves time
 
@@ -13,6 +13,7 @@ ClearPath Financial is a fictional lender that sells personal loans, credit card
 | Reviewers find the same basic mistakes again and again | Submitters check a draft first. 20 fixed rules and an AI check show likely problems, the source and a fix |
 | Nobody knows what is most urgent | The queue sorts by launch date, risk and waiting time, and says why each ad is where it is |
 | Reviewers read the whole ad again after each change | Version comparison shows changed words and which findings are fixed, remaining or new |
+| A small fix costs a full round of email | The reviewer edits the ad, sees it checked again and what changed, and approves it. The audit trail records both |
 | Feedback is scattered across emails | Each finding is accepted, or dismissed with a reason. Earlier reasons can be reused |
 | Affiliates sit outside the process | Each partner gets a private link to submit, read feedback and revise |
 | It is hard to prove who approved what | Every action is recorded in a log that cannot be edited, with CSV export |
@@ -30,6 +31,7 @@ To explore without it, switch people with **Viewing as** in the menu:
 
 1. **Maya, marketer:** open **Submit an ad**. Choose Credit card and Social, paste `0% APR! Guaranteed approval and no hidden fees.`, and press **Check draft**. Then submit it.
 2. **Priya, reviewer:** open **Everyday card comparison** from the queue. Compare the versions, accept or dismiss the findings, and request changes. The next ad opens by itself.
+   Then open **Travel card launch post**, press **Edit this ad**, fix the wording and approve it yourself.
 3. **Ruth, lead:** in **Partners**, show the BorrowBright Blog link and open the portal. This is what an affiliate sees.
 4. **Ruth:** in **Rates**, change the personal loan range to `9.49, 29.99` with the wording `9.49% to 29.99% APR`. Three live ads return to the top of the queue.
 5. Open **Audit trail** to see all of it, and **Dashboard** for turnaround times. Filter it, add your own metrics, sort the tables, or press **Customize** to move or hide sections.
@@ -44,6 +46,7 @@ The brief leaves the workflow open, so these are ours:
 
 - The team has reviewers and a lead. Marketers and affiliates submit ads, and reviewers decide them. A lead can do everything. If they approve an ad they sent, the audit trail says so.
 - ClearPath operates in the United States, so the rules use federal sources such as Regulation Z. State rules are not covered.
+- A reviewer may edit an ad and approve the result. The audit trail says the approval includes their own edits, and the submitter sees the final wording. A stricter team could require a second person.
 - One approval is enough. An approval covers one exact version.
 - Reviewers may overrule any finding if they give a reason.
 - Rules marked "ClearPath policy" are invented house rules, not law. This is not legal advice.

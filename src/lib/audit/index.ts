@@ -14,7 +14,7 @@ export const EXPORT_LIMIT = 10_000;
 
 /** Every action, with the name used in the filter and the export. */
 export const EVENT_LABEL: Record<EventType, string> = {
-  submitted: "Submitted", revised: "New version", check_completed: "AI check finished", check_failed: "AI check did not finish",
+  submitted: "Submitted", revised: "New version", edited: "Edited in review", check_completed: "AI check finished", check_failed: "AI check did not finish",
   assigned: "Assigned", finding_accepted: "Finding accepted", finding_dismissed: "Finding dismissed", finding_reopened: "Finding reopened",
   changes_requested: "Changes requested", approved: "Approved", withdrawn: "Withdrawn",
   rate_changed: "Rate changed", rereview_opened: "Re-review opened", partner_added: "Partner added", partner_link_replaced: "Partner link replaced",
@@ -86,6 +86,7 @@ export function describeEvent(event: AuditEvent): string {
   switch (event.type) {
     case "submitted": return `Submitted the ad for review${because("changeNote")}`;
     case "revised": return `Sent ${version}${because("changeNote")}`;
+    case "edited": return `Edited the ad during review and saved it as ${version}${because("changeNote")}`;
     case "check_completed": {
       const count = Number(detail.findings) || 0;
       return `AI check of ${version} finished with ${count === 0 ? "no added findings" : `${count} added ${count === 1 ? "finding" : "findings"}`}`;
@@ -96,7 +97,7 @@ export function describeEvent(event: AuditEvent): string {
     case "finding_dismissed": return `Dismissed ${finding}${because("reason")}`;
     case "finding_reopened": return `Reopened ${finding}${because("reason")}`;
     case "changes_requested": return `Requested changes to ${version}${because("note")}`;
-    case "approved": return `Approved ${version}${detail.ownAd === true ? " of an ad they sent themselves" : ""}${detail.withoutAi === true ? " without the AI check" : ""}${because("note")}`;
+    case "approved": return `Approved ${version}${detail.ownAd === true ? " of an ad they sent themselves" : ""}${detail.ownEdits === true ? " with their own edits" : ""}${detail.withoutAi === true ? " without the AI check" : ""}${because("note")}`;
     case "withdrawn": return "Withdrew the ad";
     case "rate_changed": return `Changed ${rate} ${rateChange}. Live ads affected: ${text("affected") || "0"}`;
     case "rereview_opened": return `Sent back for review because ${rate} changed ${rateChange}`;

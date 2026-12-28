@@ -9,7 +9,7 @@ import { AppError } from "./errors";
 import { logEvent } from "./events";
 import {
   MAX_IMAGE_BYTES,
-  type Actor, type Asset, type Finding, type ImageType, type RevisionInput, type SubmissionInput, type UploadedImage, type Version,
+  type Actor, type Asset, type EditInput, type Finding, type ImageType, type RevisionInput, type SubmissionInput, type UploadedImage, type Version,
 } from "./types";
 
 /** 1 becomes "CP-1001". */
@@ -32,7 +32,8 @@ export const ASSET_SELECT = `
   FROM assets a LEFT JOIN partners p ON p.id = a.partner_id`;
 
 const VERSION_COLUMNS = `id, asset_id, number, body, disclosures, image IS NOT NULL AS has_image, change_note,
-  check_status, check_note, check_started_at, created_by, created_at`;
+  check_status, check_note, check_started_at, created_by, created_at,
+  EXISTS (SELECT 1 FROM events e WHERE e.asset_id = versions.asset_id AND e.version_id = versions.id AND e.type = 'edited') AS by_reviewer`;
 
 export interface AssetDetail {
   asset: Asset;
@@ -86,8 +87,8 @@ export async function readImage(file: FormDataEntryValue | null): Promise<Upload
   return { data, type };
 }
 
-/** Saves a version with its rule findings, linked rates and event. Runs inside submit and revise. */
-async function addVersion(tx: Db, asset: Asset, number: number, content: { body: string; disclosures: string; image?: UploadedImage; changeNote: string }, actor: Actor): Promise<number> {
+/** Saves a version with its rule findings, linked rates and event. Runs inside submit, revise and edit. */
+async function addVersion(tx: Db, asset: Asset, number: number, content: { body: string; disclosures: string; image?: UploadedImage; changeNote: string }, actor: Actor, type: "submitted" | "revised" | "edited"): Promise<number> {
   const [version] = await rows<{ id: number }>(tx,
     `INSERT INTO versions (asset_id, number, body, disclosures, image, image_type, change_note, created_by)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
@@ -95,8 +96,8 @@ async function addVersion(tx: Db, asset: Asset, number: number, content: { body:
   await saveFindings(tx, version.id, runRules({ ...asset, body: content.body, disclosures: content.disclosures, rates: await getRates(asset.product, tx) }));
   await linkRates(tx, asset.id, `${content.body}\n${content.disclosures}`);
   await logEvent(tx, {
-    actor, assetId: asset.id, versionId: version.id, type: number === 1 ? "submitted" : "revised",
-    detail: { version: number, ...((number > 1 || content.changeNote) && { changeNote: content.changeNote }) },
+    actor, assetId: asset.id, versionId: version.id, type,
+    detail: { version: number, ...(content.changeNote && { changeNote: content.changeNote }) },
   });
   return version.id;
 }
@@ -113,7 +114,7 @@ export async function submitAsset(input: SubmissionInput, actor: Actor): Promise
       `INSERT INTO assets (title, product, channel, partner_id, submitter_name, launch_date) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [input.title, input.product, partnerId ? "affiliate_page" : input.channel, partnerId, actor.name, input.launchDate]);
     const [asset] = await rows<Asset>(tx, `${ASSET_SELECT} WHERE a.id = $1`, [id]);
-    return { ref: asset.ref, versionId: await addVersion(tx, asset, 1, { ...input, changeNote: input.note ?? "" }, actor) };
+    return { ref: asset.ref, versionId: await addVersion(tx, asset, 1, { ...input, changeNote: input.note ?? "" }, actor, "submitted") };
   });
   defer(() => finishChecks(saved.versionId));
   return saved;
@@ -144,7 +145,29 @@ export async function submitRevision(assetId: number, expectedVersionId: number,
       throw new AppError("invalid", `Nothing has changed since version ${last.number}.`);
     }
     await tx.query("UPDATE assets SET status = 'in_review', queued_at = now(), updated_at = now() WHERE id = $1", [assetId]);
-    return addVersion(tx, asset, last.number + 1, { body: input.body, disclosures: input.disclosures, changeNote: input.changeNote, image }, actor);
+    return addVersion(tx, asset, last.number + 1, { body: input.body, disclosures: input.disclosures, changeNote: input.changeNote, image }, actor, "revised");
+  });
+  defer(() => finishChecks(versionId));
+  return { versionId };
+}
+
+/**
+ * Saves a reviewer's own changes to an ad they are reviewing as its next version, and checks it like any other.
+ * The ad keeps its status, place in the queue and image, and still needs an approval. The submitter's version stays on record.
+ */
+export async function editInReview(assetId: number, expectedVersionId: number, input: EditInput, actor: Actor): Promise<{ versionId: number }> {
+  assertCan(actor, "asset.edit");
+  const versionId = await transaction(async (tx) => {
+    const [asset] = await rows<Asset>(tx, `${ASSET_SELECT} WHERE a.id = $1 FOR UPDATE OF a`, [assetId]);
+    if (!asset) throw new AppError("not_found", "We couldn't find that ad.");
+    const [last] = await rows<{ id: number; number: number; body: string; disclosures: string; image: Buffer | null; imageType: ImageType | null }>(tx,
+      "SELECT id, number, body, disclosures, image, image_type FROM versions WHERE asset_id = $1 ORDER BY number DESC LIMIT 1", [assetId]);
+    if (last.id !== expectedVersionId) throw new AppError("stale", `Version ${last.number} has arrived since you opened this page. Reload to edit it.`);
+    if (asset.status !== "in_review" && asset.status !== "needs_rereview") throw new AppError("wrong_status", "This ad isn't being reviewed any more. Reload to see it.");
+    if (input.body === last.body && input.disclosures === last.disclosures) throw new AppError("invalid", "Nothing has changed yet.");
+    await tx.query("UPDATE assets SET updated_at = now() WHERE id = $1", [assetId]);
+    const image = last.image && last.imageType ? { data: last.image, type: last.imageType } : undefined;
+    return addVersion(tx, asset, last.number + 1, { ...input, image }, actor, "edited");
   });
   defer(() => finishChecks(versionId));
   return { versionId };

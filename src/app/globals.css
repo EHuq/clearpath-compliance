@@ -144,6 +144,10 @@ a + .badge { margin-left: 6px; }
 .finding-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .finding blockquote { margin: 0; overflow-wrap: anywhere; }
 mark { background: var(--mustard-tint); color: inherit; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* The line under flagged words gets heavier with severity, so colour is not the only sign. */
+mark.high { background: #ecdcc8; border-bottom: 3px solid var(--sepia); }
+mark.medium { border-bottom: 2px solid var(--mustard); }
+mark.low { background: #f1f1f1; border-bottom: 2px dotted var(--line-strong); }
 
 [data-tour-on] { outline: 3px solid var(--blue); outline-offset: 8px; scroll-margin: 96px; }
 li[data-tour-on] { outline-offset: -3px; }

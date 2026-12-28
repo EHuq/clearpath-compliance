@@ -9,11 +9,12 @@ import type { Actor, EventType } from "./types";
  *
  * `detail` by type:
  *   submitted, revised      { version, changeNote? }
+ *   edited                  { version, changeNote? }   a reviewer changed the ad during review. Its status stays the same
  *   check_completed/failed  { version, findings, note? }
  *   assigned                { to }
  *   finding_*               { findingId, ruleId, severity, quote, reason? }
  *   changes_requested       { version, note, findingIds }
- *   approved                { version, note?, withoutAi, ownAd? }   ownAd: the approver also sent a version
+ *   approved                { version, note?, withoutAi, ownAd?, ownEdits? }   ownAd: the approver also sent a version. ownEdits: it holds their edits
  *   rate_changed            { rateId, from, to, affected }
  *   rereview_opened         { rateId, from, to }
  *   partner_*               { partnerId, name }   never the link itself

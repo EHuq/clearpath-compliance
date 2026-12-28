@@ -5,6 +5,7 @@ import { Field, fieldProps, Notice } from "@/components/ui";
 import type { ApprovalState } from "@/lib/review";
 import type { Finding, Result } from "@/lib/core/types";
 import { approveAction, decideFindingAction, requestChangesAction, retryCheckAction, withdrawAction, type Choice } from "./actions";
+import { useEditing } from "./editing";
 import styles from "./review.module.css";
 import { useSend } from "./use-send";
 
@@ -55,20 +56,22 @@ export function FindingControls({ finding }: { finding: Pick<Finding, "id" | "de
 }
 
 /** Approve or send back, then open the next ad. */
-export function DecisionPanel({ assetId, assetRef, versionId, ownAd, state }: { assetId: number; assetRef: string; versionId: number; ownAd: boolean; state: ApprovalState }) {
+export function DecisionPanel({ assetId, assetRef, versionId, ownAd, ownEdits, state }: { assetId: number; assetRef: string; versionId: number; ownAd: boolean; ownEdits: boolean; state: ApprovalState }) {
   const router = useRouter();
   const { pending, failure, send } = useSend();
+  const { editing } = useEditing();
   const [note, setNote] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
   const open = (next: string | null) => router.push(`/assets/${next ?? assetRef}?decided=${assetRef}`);
   const decide = (work: () => Promise<Result<string | null>>) => send(work, open);
-  const waiting = [...state.blockers, ...(state.canApprove && state.needsAiAcknowledgement && !acknowledged ? ["Tick the box to approve without the AI check."] : [])];
+  const waiting = editing ? ["Save or cancel your edits."] : [...state.blockers, ...(state.canApprove && state.needsAiAcknowledgement && !acknowledged ? ["Tick the box to approve without the AI check."] : [])];
 
   return (
     <section className={styles.decision} aria-labelledby="decision-title" data-tour="decision">
       <h2 id="decision-title" className="spoken">Decision</h2>
       {waiting.length > 0 && <p id="approve-blockers" className="small"><span className="label">Before you can approve:</span> {waiting.join(" ")}</p>}
       {ownAd && <p className="small">You sent this ad yourself. If you approve it, the audit trail will say so.</p>}
+      {ownEdits && <p className="small">This version has your edits. If you approve it, the audit trail will say so.</p>}
       {state.needsAiAcknowledgement && (
         <label className="row small"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I reviewed this without the AI check</label>
       )}
@@ -78,7 +81,7 @@ export function DecisionPanel({ assetId, assetRef, versionId, ownAd, state }: { 
           <textarea {...fieldProps("note", failure?.fields?.note)} aria-label="Note to the submitter" placeholder="Note to the submitter" maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />
           {failure?.fields?.note && <span className="error" id="note-error">{failure.fields.note}</span>}
         </div>
-        <button type="button" className="button" disabled={pending} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
+        <button type="button" className="button" disabled={pending || editing} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
         <button type="button" className="button button-primary" disabled={pending || waiting.length > 0} aria-describedby={waiting.length > 0 ? "approve-blockers" : undefined}
           onClick={() => decide(() => approveAction(assetId, versionId, { note, acknowledgeNoAi: acknowledged }))}>{pending ? "Saving…" : "Approve"}</button>
       </div>

@@ -1,0 +1,31 @@
+/* Lets a grid item shrink below the width of its table or labels. */
+.shrink, .shrink > * { min-width: 0; }
+.stats { margin: 0; }
+.value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+
+.legend { list-style: none; padding: 0; display: flex; gap: 14px; font-size: 0.875rem; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; }
+/* This pair passes the colour-blind separation and contrast checks on white. */
+.submitted { background: #855000; }
+.approved { background: #1a8f7c; }
+
+.chart { position: relative; padding-left: 28px; }
+.plot { position: absolute; inset: 0 0 auto 28px; height: 180px; }
+.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.grid span { position: absolute; right: 100%; top: -0.7em; padding-right: 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
+.weeks { position: relative; list-style: none; margin: 0; padding: 0; display: flex; }
+.weeks li { position: relative; flex: 1 1 0; min-width: 0; border-radius: 4px; }
+.weeks li:hover .bars, .weeks li:focus-visible .bars { background: rgb(20 33 29 / 5%); }
+.bars { height: 180px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.bar { width: 36%; max-width: 22px; border-radius: 4px 4px 0 0; }
+.week { display: block; padding-top: 6px; text-align: center; font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+.tip { display: none; position: absolute; z-index: 1; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 180px; padding: 6px 10px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 0.8125rem; pointer-events: none; }
+.weeks li:hover .tip, .weeks li:focus-visible .tip { display: block; }
+.weeks li:first-child .tip { left: 0; transform: none; }
+.weeks li:last-child .tip { left: auto; right: 0; transform: none; }
+
+@media (max-width: 700px) {
+  /* Every third label, so 14 weeks fit on a phone. */
+  .weeks li:not(:nth-child(3n + 1)) .week { visibility: hidden; }
+}

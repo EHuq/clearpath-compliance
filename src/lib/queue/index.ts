@@ -21,7 +21,7 @@ export interface Priority { score: number; level: "urgent" | "high" | "normal"; 
 
 /**
  * Pure and explainable. Adds points and one short reason for each:
- *   +40 live ad needs re-review        "Live ad with an outdated rate"
+ *   +80 live ad needs re-review        "Live ad with an outdated rate". Its launch date has passed, so that adds nothing.
  *   +40 launch today, tomorrow or past "Launches tomorrow"   | +25 within 3 days | +10 within 7 days
  *   +25 any open high finding          "2 high findings"     | +10 any open medium finding
  *   +10 mortgage product, +10 affiliate source
@@ -33,10 +33,10 @@ export function prioritise(item: Omit<QueueItem, "priority">, today: string): Pr
   const reasons: string[] = [];
   const add = (points: number, reason: string) => { score += points; reasons.push(reason); };
 
-  if (item.status === "needs_rereview") add(40, "Live ad with an outdated rate");
+  if (item.status === "needs_rereview") add(80, "Live ad with an outdated rate");
 
   const daysLeft = daysBetween(today, item.launchDate);
-  if (daysLeft < 0) add(40, "Launch date passed");
+  if (daysLeft < 0) { if (item.status !== "needs_rereview") add(40, "Launch date passed"); }
   else if (daysLeft === 0) add(40, "Launches today");
   else if (daysLeft === 1) add(40, "Launches tomorrow");
   else if (daysLeft <= 7) add(daysLeft <= 3 ? 25 : 10, `Launches in ${daysLeft} days`);

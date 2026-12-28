@@ -90,7 +90,7 @@ The AI check needs a free [Gemini API key](https://aistudio.google.com/apikey) a
 - The role switcher is for the demo and is not security. A real version needs single sign-on.
 - Anyone with a partner link can act as that partner. A lead can replace the link.
 - Free Gemini use may let Google keep the text, so enter invented ads only. A real version needs a paid plan with data terms.
-- The product does not send email, take ads down or scan live affiliate pages.
+- The product does not send email itself (it writes the rate change email for you to send), take ads down or scan live affiliate pages.
 - An ad that was already sent back keeps the old rate in its feedback if a rate changes. The new version is checked against the new rate.
 - Video, audio and PDF files are not supported. Paste their text instead.
 - Everyone shares one demo database, so you may see ads that other visitors added. The feature tour's rate steps run out of live ads to reopen after about three runs, until the sample data is rebuilt.

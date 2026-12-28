@@ -53,6 +53,11 @@ export function prioritise(item: Omit<QueueItem, "priority">, today: string): Pr
   return { score, level: score >= 70 ? "urgent" : score >= 40 ? "high" : "normal", reasons };
 }
 
+/** New or revised ads with nothing left to decide, so a reviewer can read and approve them in one sitting. A person still approves each one. */
+export function quickToClear(item: Pick<QueueItem, "status" | "checkStatus" | "openFindings">): boolean {
+  return item.status === "in_review" && item.checkStatus !== "pending" && Object.values(item.openFindings).every((count) => count === 0);
+}
+
 const WAITING: AssetStatus[] = ["in_review", "needs_rereview"];
 type QueueRow = Asset & { versionNumber: number; checkStatus: CheckStatus; checkStartedAt: Date; high: number; medium: number; low: number };
 
@@ -83,11 +88,11 @@ export async function nextInQueue(staffId: string, currentId: number): Promise<s
   return next?.ref ?? null;
 }
 
-/** The marketing team's own ads that are still moving: those needing changes first, then by launch date. Affiliate ads are left out, because marketers cannot revise them. */
+/** The marketing team's own ads that are still moving: those the submitter can act on first (changes requested, or a rate changed), then by launch date. Affiliate ads are left out, because marketers cannot revise them. */
 export async function marketerAds(): Promise<Asset[]> {
   return rows<Asset>(db(),
     `${ASSET_SELECT} WHERE a.partner_id IS NULL AND a.status IN ('changes_requested', 'in_review', 'needs_rereview')
-     ORDER BY a.status <> 'changes_requested', a.launch_date, a.id`);
+     ORDER BY a.status = 'in_review', a.launch_date, a.id`);
 }
 
 export interface RegisterFilter { q?: string; status?: AssetStatus; product?: Product; channel?: Channel; partnerId?: number; page?: number }

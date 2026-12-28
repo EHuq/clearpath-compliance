@@ -11,7 +11,7 @@ import { closeDb, db, rows } from "../core/db";
 import { AppError } from "../core/errors";
 import { logEvent } from "../core/events";
 import { resetDatabase, sampleAd, staff } from "../core/testing";
-import { addPartner, getPartnerByToken, listPartners, partnerActor, partnerAssets, partnerFeedback, partnerLink, replaceLink, type Partner } from "./index";
+import { addPartner, getPartnerByToken, listPartners, partnerActor, partnerAssets, partnerFeedback, partnerLink, rateNotices, replaceLink, type Partner } from "./index";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
@@ -157,5 +157,27 @@ describe("partner list", () => {
     expect(first).not.toHaveProperty("token");
     expect(second).toMatchObject({ total: 0, waiting: 0, firstPassRate: null });
     expect((await partnerAssets(a.id)).map((asset) => asset.id)).toEqual([3, 4, 2, 1]);
+  });
+});
+
+describe("what a partner sees at once", () => {
+  it("shows the old and current rate until the ad is sent again, to that partner only", async () => {
+    await submitAsset(sampleAd, partnerActor(a));
+    await decide(1, "approved");
+    await db().query("INSERT INTO rates (id, product, label, percents, display, updated_by) VALUES ('test_rate', 'personal_loan', 'Test rate', '{9}', '9% APR', 'Ruth')");
+    expect(await rateNotices(1, a.id)).toEqual([]);
+    await db().query("UPDATE assets SET status = 'needs_rereview' WHERE id = 1");
+    await logEvent(db(), { actor: lead, type: "rereview_opened", assetId: 1, detail: { rateId: "test_rate", from: "8% APR", to: "8.5% APR" } });
+    expect(await rateNotices(1, a.id)).toEqual([{ label: "Test rate", from: "8% APR", to: "9% APR" }]);
+    expect(await rateNotices(1, b.id)).toEqual([]);
+    const { versions } = (await getAsset(1))!;
+    await submitRevision(1, versions[0].id, { body: "Now 9% APR", disclosures: "", changeNote: "New rate", keepImage: false }, partnerActor(a));
+    expect(await rateNotices(1, a.id)).toEqual([]);
+  });
+  it("keeps an optional note for the reviewer on version 1", async () => {
+    expect(await submitAction(a.token, form({ ...adForm, note: " Survey attached to our contract. " }))).toMatchObject({ ok: true });
+    expect(await submitAction(a.token, form(adForm))).toMatchObject({ ok: true });
+    expect((await getAsset(1))!.versions[0].changeNote).toBe("Survey attached to our contract.");
+    expect((await getAsset(2))!.versions[0].changeNote).toBe("");
   });
 });

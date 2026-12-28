@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Facts, Notice, PageHead, StatusBadge } from "@/components/ui";
 import { getAsset, parseRef } from "@/lib/core/assets";
 import { formatDay, formatTime, PRODUCT_LABEL } from "@/lib/core/format";
-import { partnerFeedback } from "@/lib/partners";
+import { partnerFeedback, rateNotices } from "@/lib/partners";
 import { AdForm } from "../../ad-form";
 import { NEXT_STEP, requirePartner } from "../../partner";
 import { Withdraw } from "./withdraw";
@@ -21,6 +21,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
   const { asset, versions } = detail;
   const latest = versions[0];
   const feedback = asset.status === "changes_requested" ? await partnerFeedback(asset.id, partner.id) : null;
+  const changedRates = asset.status === "needs_rereview" ? await rateNotices(asset.id, partner.id) : [];
   const canRevise = asset.status === "changes_requested" || asset.status === "needs_rereview";
   const justSent = (await searchParams).sent === "1" && asset.status === "in_review";
 
@@ -31,6 +32,19 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
       <Facts items={[["Ad number", asset.ref, "whole"], ["Product", PRODUCT_LABEL[asset.product]], ["Launch", formatDay(asset.launchDate), "whole"]]} />
       {justSent && <Notice tone="good">Version {latest.number} was sent for review.</Notice>}
       <div className="row"><StatusBadge status={asset.status} /><span>{NEXT_STEP[asset.status]}</span></div>
+
+      {changedRates.length > 0 && (
+        <section className="stack" aria-labelledby="rates">
+          <h2 id="rates">What to change</h2>
+          {changedRates.map((rate) => (
+            <article className="finding" key={rate.label}>
+              <h3>{rate.label}</h3>
+              <p><span className="label">Old:</span> {rate.from}</p>
+              <p><span className="label">Use now:</span> {rate.to}</p>
+            </article>
+          ))}
+        </section>
+      )}
 
       {feedback && (
         <section className="stack" aria-labelledby="feedback">
@@ -60,7 +74,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
           <details className="panel" key={version.id} open={version.id === latest.id && !canRevise}>
             <summary>Version {version.number}, sent {version.createdBy !== partner.name && "by ClearPath "}{formatTime(version.createdAt)}</summary>
             <div className="stack" style={{ marginTop: 12 }}>
-              {version.changeNote && <p><span className="label">What changed:</span> {version.changeNote}</p>}
+              {version.changeNote && <p><span className="label">{version.number === 1 ? "Note for the reviewer:" : "What changed:"}</span> {version.changeNote}</p>}
               <div><p className="label">Ad copy</p><p className="pre">{version.body}</p></div>
               {version.disclosures && <div><p className="label">Disclosures</p><p className="pre">{version.disclosures}</p></div>}
               {version.hasImage && (

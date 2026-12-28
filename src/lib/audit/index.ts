@@ -84,7 +84,7 @@ export function describeEvent(event: AuditEvent): string {
   const rate = text("rateId") ? `rate ${text("rateId")}` : "a rate";
   const rateChange = `from ${text("from") || "unknown"} to ${text("to") || "unknown"}`;
   switch (event.type) {
-    case "submitted": return "Submitted the ad for review";
+    case "submitted": return `Submitted the ad for review${because("changeNote")}`;
     case "revised": return `Sent ${version}${because("changeNote")}`;
     case "check_completed": {
       const count = Number(detail.findings) || 0;

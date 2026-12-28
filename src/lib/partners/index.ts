@@ -51,6 +51,17 @@ export async function partnerFeedback(assetId: number, partnerId: number): Promi
   return { note: request.note || null, items: found.map(({ ruleId, ...item }) => ({ rule: getRule(ruleId).name, ...item })) };
 }
 
+export interface RateNotice { label: string; from: string; to: string }
+/** The rates that changed since this ad was approved, with the wording to use now, so the partner can fix the live ad without waiting for a review. */
+export async function rateNotices(assetId: number, partnerId: number): Promise<RateNotice[]> {
+  return rows<RateNotice>(db(),
+    `SELECT r.label, e.detail->>'from' AS from, r.display AS to
+     FROM events e JOIN assets a ON a.id = e.asset_id JOIN rates r ON r.id = e.detail->>'rateId'
+     WHERE a.id = $1 AND a.partner_id = $2 AND a.status = 'needs_rereview' AND e.type = 'rereview_opened' AND e.detail->>'from' <> r.display
+       AND e.id > coalesce((SELECT max(id) FROM events WHERE asset_id = a.id AND type = 'approved'), 0)
+     ORDER BY e.id`, [assetId, partnerId]);
+}
+
 export interface PartnerSummary extends Omit<Partner, "token"> { total: number; waiting: number; changesRequested: number; approved: number; firstPassRate: number | null }
 /** Staff list with counts. firstPassRate: share of decided ads approved on version 1, or null if none are decided. */
 export async function listPartners(): Promise<PartnerSummary[]> {

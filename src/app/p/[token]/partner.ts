@@ -12,6 +12,6 @@ export const NEXT_STEP: Record<AssetStatus, string> = {
   in_review: "ClearPath is reviewing this ad. Please don't publish it yet.",
   changes_requested: "Make the changes below and send a new version.",
   approved: "You can publish this version exactly as written.",
-  needs_rereview: "A rate in this ad has changed, so ClearPath is checking it again. You can send an updated version now.",
+  needs_rereview: "A rate in this ad has changed. Send a new version with the current rate.",
   withdrawn: "This ad was withdrawn. Please don't publish it.",
 };

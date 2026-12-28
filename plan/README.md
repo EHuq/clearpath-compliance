@@ -1,6 +1,6 @@
 # Plan
 
-Design for the ClearPath marketing compliance workspace. **Nothing is built until this plan is approved.**
+Design for the ClearPath marketing compliance workspace. Approved on December 28, 2026.
 
 | Read | For |
 | --- | --- |
@@ -15,6 +15,8 @@ Start with system-design.md, then tickets.md. The rule list is in [catalogue.ts]
 ## How the stubs are used
 
 `plan/stubs/lib/**` becomes `src/lib/**` and `plan/stubs/components/**` becomes `src/components/**` in ticket F1. Each stub throws the id of the ticket that builds it. The comment above a function is its specification: signatures and behaviour stay as written.
+
+F1 is built. For anything in `src/lib/core` and `src/components/ui`, the code in `src` is now the definition.
 
 If a definition turns out to be wrong, change it here and in `src` in the same pull request, and tell the lanes that use it.
 

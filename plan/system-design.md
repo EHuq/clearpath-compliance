@@ -80,7 +80,7 @@ The model names come from Google's SDK and two December 2026 guides, not from a 
 | `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) | For the AI check only |
 | `AI_MODEL`, `AI_FALLBACK_MODEL`, `AI_DAILY_LIMIT` | Defaults in code | No |
 
-`npm run build` first runs `scripts/setup-db.ts`, which creates the tables and sample data only when the database is empty. It never drops data. `npm run db:reset` does, and refuses to run on Vercel.
+`npm run build` first runs `scripts/setup-db.ts`, which creates the tables and sample data only when the database is empty. A later run changes nothing. Two things rebuild all data: `npm run db:reset` on your own machine (refused on Vercel), and setting `RESET_DEMO_DATA` to a new value on Vercel and redeploying, which happens once per value.
 
 ## Not included
 

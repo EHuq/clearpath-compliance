@@ -144,3 +144,6 @@ CREATE TRIGGER versions_no_delete BEFORE DELETE ON versions
 CREATE TRIGGER versions_content_locked
   BEFORE UPDATE OF id, asset_id, number, body, disclosures, image, image_type, change_note, created_by, created_at
   ON versions FOR EACH ROW EXECUTE FUNCTION forbid_change();
+
+-- Small settings, such as the last demo reset that was applied.
+CREATE TABLE meta (key text PRIMARY KEY, value text NOT NULL);

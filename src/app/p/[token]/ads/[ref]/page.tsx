@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Notice, PageHead, StatusBadge } from "@/components/ui";
+import { Facts, Notice, PageHead, StatusBadge } from "@/components/ui";
 import { getAsset, parseRef } from "@/lib/core/assets";
 import { formatDay, formatTime, PRODUCT_LABEL } from "@/lib/core/format";
 import { partnerFeedback } from "@/lib/partners";
@@ -27,7 +27,8 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
   return (
     <>
       <Link href={`/p/${token}`}>Back to your ads</Link>
-      <PageHead title={asset.title}>{asset.ref} · {PRODUCT_LABEL[asset.product]} · Launches {formatDay(asset.launchDate)}</PageHead>
+      <PageHead title={asset.title} />
+      <Facts items={[["Ad number", asset.ref], ["Product", PRODUCT_LABEL[asset.product]], ["Launch", formatDay(asset.launchDate)]]} />
       {justSent && <Notice tone="good">Version {latest.number} was sent for review.</Notice>}
       <div className="row"><StatusBadge status={asset.status} /><span>{NEXT_STEP[asset.status]}</span></div>
 
@@ -36,9 +37,9 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
           <h2 id="feedback">What to change</h2>
           {feedback.note && <div className="panel"><p className="label">Note from ClearPath</p><p className="pre">{feedback.note}</p></div>}
           {feedback.items.map((item, index) => (
-            <article className="panel finding" key={index}>
+            <article className="finding" key={index}>
               <h3>{item.rule}</h3>
-              {item.quote && <blockquote>{item.quote}</blockquote>}
+              {item.quote && <blockquote><mark>{item.quote}</mark></blockquote>}
               <p>{item.explanation}</p>
               <p><span className="label">Fix:</span> {item.fix}</p>
             </article>

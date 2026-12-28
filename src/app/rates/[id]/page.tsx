@@ -20,7 +20,7 @@ function AdList({ title, note, ads }: { title: string; note: string; ads: Asset[
         {ads.map((ad) => (
           <li key={ad.id}>
             <Link href={`/assets/${ad.ref}`}>{ad.title}</Link> <StatusBadge status={ad.status} />
-            <div className="small muted">{ad.ref} · {ad.partnerName ?? "ClearPath marketing"}</div>
+            <div className="small muted">{ad.ref}, {ad.partnerName ?? "ClearPath marketing"}</div>
           </li>
         ))}
       </ul>
@@ -40,7 +40,7 @@ export default async function RatePage({ params }: { params: Promise<{ id: strin
       <div className="split">
         {can(me, "rate.edit")
           ? <RateForm key={rate.updatedAt.getTime()} rate={{ id: rate.id, percents: rate.percents, display: rate.display }} liveCount={live.length} />
-          : <Notice>Only the compliance lead can change a rate. Switch roles in the header.</Notice>}
+          : <Notice>Only the compliance lead can change a rate. Switch person under Viewing as.</Notice>}
         <div className="panel stack" data-tour="rate-impact">
           <h2>Ads that quote this rate</h2>
           {unused && <p className="muted">No current ads quote it.</p>}

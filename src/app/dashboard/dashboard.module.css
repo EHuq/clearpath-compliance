@@ -1,31 +1,41 @@
 /* Lets a grid item shrink below the width of its table or labels. */
 .shrink, .shrink > * { min-width: 0; }
-.stats { margin: 0; }
-.value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+.flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 0; }
+.flow li { border-top: 6px solid var(--tone); padding: 12px 16px 0 0; display: grid; gap: 10px; align-content: start; }
+.flow h2 { font-size: 1rem; }
+.ads { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 24px; }
+.ads i { width: 24px; height: 24px; background: var(--tone); }
+.review { --tone: #9cc2ff; }
+.changes { --tone: var(--mustard); }
+.problem { --tone: var(--sepia); }
+.approved { --tone: var(--blue); }
+.overview { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px 56px; align-items: start; }
+.overview dl { margin-top: 12px; }
+@container content (max-width: 860px) { .overview { grid-template-columns: minmax(0, 1fr); } }
+@container content (max-width: 640px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.legend { list-style: none; padding: 0; display: flex; gap: 14px; font-size: 0.875rem; }
+.stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.stat dd:last-child { grid-column: 1 / -1; }
+.value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.legend { list-style: none; padding: 0; margin-left: auto; display: flex; gap: 16px; font-size: 0.875rem; }
 .legend li { display: flex; align-items: center; gap: 6px; }
-.swatch { width: 10px; height: 10px; border-radius: 2px; }
-/* This pair passes the colour-blind separation and contrast checks on white. */
-.submitted { background: #855000; }
-.approved { background: #1a8f7c; }
-
-.chart { position: relative; padding-left: 28px; }
-.plot { position: absolute; inset: 0 0 auto 28px; height: 180px; }
-.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-.grid span { position: absolute; right: 100%; top: -0.7em; padding-right: 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
+.swatch { width: 10px; height: 10px; }
+/* Far apart in lightness, so the pair holds for colour-blind readers and in print. */
+.submitted { --tone: var(--ink); }
+.swatch, .bar { background: var(--tone); }
+.chart { padding-top: 18px; }
 .weeks { position: relative; list-style: none; margin: 0; padding: 0; display: flex; }
-.weeks li { position: relative; flex: 1 1 0; min-width: 0; border-radius: 4px; }
-.weeks li:hover .bars, .weeks li:focus-visible .bars { background: rgb(20 33 29 / 5%); }
-.bars { height: 180px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
-.bar { width: 36%; max-width: 22px; border-radius: 4px 4px 0 0; }
+.weeks li { position: relative; flex: 1 1 0; min-width: 0; }
+.weeks li:hover .bars, .weeks li:focus-visible .bars { background: rgb(0 97 254 / 8%); }
+.bars { height: 190px; border-bottom: 1px solid var(--ink); padding-bottom: 3px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+/* Cut into one block per ad. */
+.bar { position: relative; width: 38%; max-width: 30px; background: repeating-linear-gradient(to top, var(--tone) 0 calc(100% / var(--ads) - var(--gap)), transparent 0 calc(100% / var(--ads))); }
+.bar em { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .week { display: block; padding-top: 6px; text-align: center; font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
-.tip { display: none; position: absolute; z-index: 1; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 180px; padding: 6px 10px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 0.8125rem; pointer-events: none; }
+.tip { display: none; position: absolute; z-index: 1; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 180px; padding: 6px 10px; background: var(--ink); color: #fff; font-size: 0.8125rem; pointer-events: none; }
 .weeks li:hover .tip, .weeks li:focus-visible .tip { display: block; }
 .weeks li:first-child .tip { left: 0; transform: none; }
 .weeks li:last-child .tip { left: auto; right: 0; transform: none; }
-
-@media (max-width: 700px) {
-  /* Every third label, so 14 weeks fit on a phone. */
-  .weeks li:not(:nth-child(3n + 1)) .week { visibility: hidden; }
-}
+/* Every third label once there are 14 weeks, or none of them fit. */
+.weeks[data-many="true"] li:not(:nth-child(3n + 1)) .week { visibility: hidden; }

@@ -12,7 +12,7 @@ export function Withdraw({ token, adRef }: { token: string; adRef: string }) {
     const result = await withdrawAction(token, adRef).catch(() => ({ ok: false, error: "That didn't go through. Please try again." }) as const);
     if (!result.ok) setError(result.error);
   });
-  if (!asking) return <div><button className="button button-danger" onClick={() => setAsking(true)}>Withdraw this ad</button></div>;
+  if (!asking) return <div><button className="button button-plain" onClick={() => setAsking(true)}>Withdraw this ad</button></div>;
   return (
     <div className="panel stack-tight">
       <p>Withdraw {adRef}? You can&apos;t undo this.</p>

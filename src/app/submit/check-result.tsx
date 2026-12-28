@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Empty, FindingCard, Notice } from "@/components/ui";
+import { Empty, FindingItem, Notice } from "@/components/ui";
 import type { DraftCheck } from "@/lib/core/checks";
 import { SEVERITY_LABEL } from "@/lib/core/format";
 import { SEVERITIES } from "@/lib/core/types";
@@ -28,7 +28,7 @@ export function CheckResult({ check, run, outdated, checking, headingRef }: { ch
       {checking ? <Notice>Checking again. This can take up to a minute.</Notice>
         : outdated && <Notice tone="warn">You changed the ad after this check. Check again to update the findings.</Notice>}
       {check.status === "rules_only" && <Notice tone="warn"><strong>Rules only.</strong> {check.note}</Notice>}
-      {findings.map((finding) => <FindingCard key={`${finding.ruleId}|${finding.location}|${finding.quote}`} finding={finding} />)}
+      {findings.map((finding) => <FindingItem key={`${finding.ruleId}|${finding.location}|${finding.quote}`} finding={finding} />)}
     </section>
   );
 }

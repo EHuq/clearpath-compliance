@@ -1,13 +1,14 @@
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { SwitchBanner, Tour } from "@/components/tour";
-import { TopBar } from "@/components/ui/nav";
+import { Menu } from "@/components/ui/nav";
 import { currentStaff, STAFF } from "@/lib/core/actors";
 import { parseTour, TOUR_COOKIE, TOUR_PANEL_COOKIE, tourView } from "@/lib/tour";
 import "./globals.css";
+
+const sans = localFont({ src: "./fonts/libre-franklin.woff2", weight: "100 900", variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: { default: "ClearPath Review", template: "%s | ClearPath Review" },
@@ -21,15 +22,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const view = await tourView(parseTour(jar.get(TOUR_COOKIE)?.value));
   const panel = jar.get(TOUR_PANEL_COOKIE)?.value;
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <div className="shell">
           <Tour view={view} staffId={me.id} panel={panel === "open" || panel === "closed" ? panel : "auto"} />
           <div className="shell-main">
             <SwitchBanner active={view.active} />
-            <TopBar staff={STAFF} currentId={me.id} />
-            <main id="main" className="page">{children}</main>
+            <div className="frame">
+              <Menu staff={STAFF} currentId={me.id} />
+              <div className="content"><main id="main" className="page">{children}</main></div>
+            </div>
           </div>
         </div>
       </body>

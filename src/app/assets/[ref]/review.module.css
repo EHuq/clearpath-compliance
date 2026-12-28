@@ -5,7 +5,7 @@
 .ref:hover { color: var(--blue); text-decoration: underline; }
 .image { max-width: 100%; height: auto; }
 .findings { list-style: none; padding: 0; display: grid; gap: 24px; }
-.findings > li { scroll-margin-top: calc(var(--top) + 16px); }
+.findings > li { scroll-margin-top: 16px; }
 .findings > li:target > article { outline: 2px solid var(--blue); outline-offset: 8px; }
 .history { padding-left: 0; list-style: none; display: grid; gap: 10px; }
 .history details > div { margin-top: 8px; }

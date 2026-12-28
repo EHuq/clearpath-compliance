@@ -233,7 +233,7 @@ const FLOWS: Record<FlowId, Flow> = {
       {
         title: "See what the reviewer gets", as: "priya", path: adPath, target: () => "findings",
         tasks: () => [
-          { text: "You are now the reviewer, on the ad you just submitted." },
+          { text: "Look at the ad you just submitted." },
           { text: "Compare the findings with what Maya saw. If the AI check is still running, wait a moment." },
           { text: "Decide any open findings, then press Approve. The next ad opens." },
         ],

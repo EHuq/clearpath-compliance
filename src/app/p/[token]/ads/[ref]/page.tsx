@@ -47,7 +47,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
       )}
 
       {canRevise && (
-        <section className="stack" aria-labelledby="revise">
+        <section className="stack" aria-labelledby="revise" data-tour="revise">
           <h2 id="revise">Send version {latest.number + 1}</h2>
           <AdForm key={latest.id} token={token} revising={{ ref: asset.ref, versionId: latest.id, body: latest.body, disclosures: latest.disclosures, hasImage: latest.hasImage }} />
         </section>

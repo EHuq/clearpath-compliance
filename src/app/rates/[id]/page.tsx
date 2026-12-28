@@ -41,7 +41,7 @@ export default async function RatePage({ params }: { params: Promise<{ id: strin
         {can(me, "rate.edit")
           ? <RateForm key={rate.updatedAt.getTime()} rate={{ id: rate.id, percents: rate.percents, display: rate.display }} liveCount={live.length} />
           : <Notice>Only the compliance lead can change a rate. Switch roles in the header.</Notice>}
-        <div className="panel stack">
+        <div className="panel stack" data-tour="rate-impact">
           <h2>Ads that quote this rate</h2>
           {unused && <p className="muted">No current ads quote it.</p>}
           <AdList title="Live" note="These go back to the top of the queue." ads={live} />

@@ -2,8 +2,11 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { SwitchBanner, Tour } from "@/components/tour";
 import { TopBar } from "@/components/ui/nav";
 import { currentStaff, STAFF } from "@/lib/core/actors";
+import { parseTour, TOUR_COOKIE, TOUR_PANEL_COOKIE, tourView } from "@/lib/tour";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,13 +17,21 @@ export const metadata: Metadata = {
 export const maxDuration = 60;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const me = await currentStaff();
+  const [me, jar] = await Promise.all([currentStaff(), cookies()]);
+  const view = await tourView(parseTour(jar.get(TOUR_COOKIE)?.value));
+  const panel = jar.get(TOUR_PANEL_COOKIE)?.value;
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <TopBar staff={STAFF} currentId={me.id} />
-        <main id="main" className="page">{children}</main>
+        <div className="shell">
+          <Tour view={view} staffId={me.id} panel={panel === "open" || panel === "closed" ? panel : "auto"} />
+          <div className="shell-main">
+            <SwitchBanner active={view.active} />
+            <TopBar staff={STAFF} currentId={me.id} />
+            <main id="main" className="page">{children}</main>
+          </div>
+        </div>
       </body>
     </html>
   );

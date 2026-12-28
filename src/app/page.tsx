@@ -29,7 +29,7 @@ async function ReviewerQueue({ me, show }: { me: StaffActor; show: string | stri
   const people = STAFF.filter((person) => can({ kind: "staff", ...person }, "asset.decide")).map(({ id, name }) => ({ id, name }));
   return (
     <>
-      <PageHead title="Review queue" actions={next && <Link className="button button-primary" href={`/assets/${next}`}>Review next ad</Link>}>
+      <PageHead title="Review queue" actions={next && <Link className="button button-primary" data-tour="review-next" href={`/assets/${next}`}>Review next ad</Link>}>
         Ads waiting on compliance, most urgent first.
       </PageHead>
       <nav className="row" aria-label="Filter the queue">
@@ -49,7 +49,7 @@ async function ReviewerQueue({ me, show }: { me: StaffActor; show: string | stri
             <thead><tr><th scope="col">Ad</th><th scope="col">Priority</th><th scope="col">Open findings</th><th scope="col">Launch</th><th scope="col">Reviewer</th></tr></thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id}>
+                <tr key={item.id} data-tour={`ad-${item.ref}`}>
                   <td style={{ minWidth: 220 }}><AdCell ad={item} version={item.versionNumber} /></td>
                   <td style={{ minWidth: 200 }}>
                     <div className="stack-tight">
@@ -122,7 +122,7 @@ function AdTable({ ads }: { ads: Asset[] }) {
         <thead><tr><th scope="col">Ad</th><th scope="col">Status</th><th scope="col">Launch</th></tr></thead>
         <tbody>
           {ads.map((ad) => (
-            <tr key={ad.id}>
+            <tr key={ad.id} data-tour={`ad-${ad.ref}`}>
               <td style={{ minWidth: 200 }}><AdCell ad={ad} /></td>
               <td><StatusBadge status={ad.status} /></td>
               <td style={{ whiteSpace: "nowrap" }}>{formatDay(ad.launchDate)}</td>

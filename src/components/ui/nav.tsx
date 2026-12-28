@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { switchRole } from "@/app/actions";
 
 const LINKS = [
@@ -12,6 +12,13 @@ const LINKS = [
 export function TopBar({ staff, currentId }: { staff: { id: string; name: string; role: string }[]; currentId: string }) {
   const path = usePathname();
   const form = useRef<HTMLFormElement>(null);
+  // Flash the control when the person changes, however it happened.
+  const last = useRef(currentId);
+  useEffect(() => {
+    if (last.current === currentId) return;
+    last.current = currentId;
+    form.current?.animate([{ boxShadow: "0 0 0 0 #ffe39a" }, { boxShadow: "0 0 0 6px #ffe39a" }, { boxShadow: "0 0 0 0 #ffe39a" }], { duration: 700, iterations: 3 });
+  }, [currentId]);
   // Affiliates never see staff navigation.
   if (path.startsWith("/p/")) {
     return <div className="topbar"><div className="topbar-inner"><span className="brand">ClearPath partner review</span></div></div>;

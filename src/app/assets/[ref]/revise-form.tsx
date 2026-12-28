@@ -22,7 +22,7 @@ export function ReviseForm({ assetId, version }: { assetId: number; version: Pic
   const image = imageError ?? errors.image;
 
   return (
-    <form className="panel stack" onSubmit={submit}>
+    <form className="panel stack" data-tour="revise" onSubmit={submit}>
       <div className="stack-tight">
         <h2>Revise this ad</h2>
         <p className="small muted">Demo: use invented ads only.</p>

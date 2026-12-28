@@ -15,7 +15,7 @@ export function RateForm({ rate, liveCount }: { rate: { id: string; percents: nu
   const [display, setDisplay] = useState(rate.display);
   const errors = result && !result.ok ? result.fields : undefined;
   return (
-    <form action={action} className="panel stack">
+    <form action={action} className="panel stack" data-tour="rate-form">
       <h2>New rate</h2>
       {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
       <Field name="percents" label="Percentages" hint={PERCENTS_HINT} error={errors?.percents}>

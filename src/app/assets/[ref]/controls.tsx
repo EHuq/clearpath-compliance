@@ -64,7 +64,7 @@ export function DecisionPanel({ assetId, assetRef, versionId, state }: { assetId
   const waiting = [...state.blockers, ...(state.canApprove && state.needsAiAcknowledgement && !acknowledged ? ["Tick the box above to approve without the AI check."] : [])];
 
   return (
-    <section className="panel stack" aria-labelledby="decision-title">
+    <section className="panel stack" aria-labelledby="decision-title" data-tour="decision">
       <h2 id="decision-title">Decision</h2>
       <Field name="note" label="Note to the submitter" hint="Optional if you accepted a finding or are approving." error={failure?.fields?.note}>
         <textarea {...fieldProps("note", failure?.fields?.note, "hint")} style={{ minHeight: 84 }} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />

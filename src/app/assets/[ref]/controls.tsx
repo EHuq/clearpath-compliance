@@ -55,7 +55,7 @@ export function FindingControls({ finding }: { finding: Pick<Finding, "id" | "de
 }
 
 /** Approve or send back, then open the next ad. */
-export function DecisionPanel({ assetId, assetRef, versionId, state }: { assetId: number; assetRef: string; versionId: number; state: ApprovalState }) {
+export function DecisionPanel({ assetId, assetRef, versionId, ownAd, state }: { assetId: number; assetRef: string; versionId: number; ownAd: boolean; state: ApprovalState }) {
   const router = useRouter();
   const { pending, failure, send } = useSend();
   const [note, setNote] = useState("");
@@ -68,6 +68,7 @@ export function DecisionPanel({ assetId, assetRef, versionId, state }: { assetId
     <section className={styles.decision} aria-labelledby="decision-title" data-tour="decision">
       <h2 id="decision-title" className="spoken">Decision</h2>
       {waiting.length > 0 && <p id="approve-blockers" className="small"><span className="label">Before you can approve:</span> {waiting.join(" ")}</p>}
+      {ownAd && <p className="small">You sent this ad yourself. If you approve it, the audit trail will say so.</p>}
       {state.needsAiAcknowledgement && (
         <label className="row small"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I reviewed this without the AI check</label>
       )}

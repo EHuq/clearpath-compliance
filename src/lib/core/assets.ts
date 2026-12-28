@@ -1,7 +1,7 @@
 /** Reading, submitting and revising ads. Owned by F1. Used by B1, B2, C1 and D1. */
 import { matchRates, runRules } from "../checks/rules";
 import { getRates } from "../rates";
-import { assertCan } from "./actors";
+import { assertCan, can } from "./actors";
 import { finishChecks, saveFindings } from "./checks";
 import { db, rows, transaction, type Db } from "./db";
 import { defer } from "./defer";
@@ -119,11 +119,11 @@ export async function submitAsset(input: SubmissionInput, actor: Actor): Promise
   return saved;
 }
 
-/** Locks an ad for a change by its submitter. Partners reach only their own ads; marketers reach only internal ones. */
+/** Locks an ad for a change by its submitter. Partners reach only their own ads, marketers only internal ones, and leads all of them. */
 async function lockForSubmitter(tx: Db, assetId: number, actor: Actor): Promise<Asset> {
   const [asset] = await rows<Asset>(tx, `${ASSET_SELECT} WHERE a.id = $1 FOR UPDATE OF a`, [assetId]);
   if (!asset || (actor.kind === "partner" && asset.partnerId !== actor.partnerId)) throw new AppError("not_found", "We couldn't find that ad.");
-  if (actor.kind === "staff" && asset.partnerId !== null) throw new AppError("forbidden", `Only ${asset.partnerName} can change this ad.`);
+  if (asset.partnerId !== null && actor.kind !== "partner" && !can(actor, "partner.manage")) throw new AppError("forbidden", `Only ${asset.partnerName} can change this ad.`);
   return asset;
 }
 

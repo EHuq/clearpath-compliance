@@ -24,13 +24,15 @@ Any other move is refused with `wrong_status`.
 
 | Action | Marketer | Reviewer | Lead | Partner |
 | --- | --- | --- | --- | --- |
-| Submit, revise, withdraw | Yes | | | Own ads only |
+| Submit, revise, withdraw | Internal ads | | Any ad | Own ads only |
 | Decide findings, approve, request changes | | Yes | Yes | |
 | Assign, retry the AI check | | Yes | Yes | |
 | Change rates, manage partners | | | Yes | |
 | See and export the audit trail | Yes | Yes | Yes | |
 
-A marketer can revise any internal ad, because this is a small demo team. Nobody can both submit and approve.
+A marketer can revise any internal ad, because this is a small demo team. A reviewer can't submit, so they never approve their own ad.
+
+A lead can do everything, including sending or withdrawing an affiliate's ad. The screens are not designed around a lead doing a marketer's job, but nothing blocks it. If a lead approves an ad they sent a version of, the approval says so on the ad, in the audit trail and in the export.
 
 ## Submit
 

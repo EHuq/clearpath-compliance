@@ -91,7 +91,7 @@ export function approvalState(status: AssetStatus, check: CheckStatus, findings:
 /**
  * Approves the version on screen.
  * versionId must be the latest, else "stale". Re-runs approvalState inside the transaction, else "blocked".
- * Sets approved and approved_at. Logs "approved" with withoutAi when the AI did not run.
+ * Sets approved and approved_at. Logs "approved" with withoutAi when the AI did not run, and ownAd when the approver sent any version of it.
  */
 export async function approve(versionId: number, options: { note?: string; acknowledgeNoAi: boolean }, actor: Actor): Promise<void> {
   assertCan(actor, "asset.decide");
@@ -109,7 +109,9 @@ export async function approve(versionId: number, options: { note?: string; ackno
     }
     await tx.query("UPDATE assets SET status = 'approved', approved_at = now(), updated_at = now() WHERE id = $1", [version.assetId]);
     const note = options.note?.trim();
-    await logEvent(tx, { actor, assetId: version.assetId, versionId, type: "approved", detail: { version: version.number, ...(note && { note }), withoutAi: check === "rules_only" } });
+    const [{ ownAd }] = await rows<{ ownAd: boolean }>(tx,
+      "SELECT EXISTS (SELECT 1 FROM events WHERE asset_id = $1 AND type IN ('submitted', 'revised') AND actor_kind = $2 AND actor_name = $3) AS own_ad", [version.assetId, actor.kind, actor.name]);
+    await logEvent(tx, { actor, assetId: version.assetId, versionId, type: "approved", detail: { version: version.number, ...(note && { note }), withoutAi: check === "rules_only", ...(ownAd && { ownAd }) } });
   });
 }
 
@@ -128,11 +130,12 @@ export async function requestChanges(versionId: number, note: string, actor: Act
   });
 }
 
-export interface LastDecision { type: "approved" | "changes_requested"; versionId: number; versionNumber: number; note: string; by: string; at: Date }
+export interface LastDecision { type: "approved" | "changes_requested"; versionId: number; versionNumber: number; note: string; by: string; at: Date; ownAd: boolean }
 /** The most recent approval or request for changes, with its note. Null when the ad has never been decided. Staff only: it names the reviewer. */
 export async function lastDecision(assetId: number): Promise<LastDecision | null> {
   const [found] = await rows<LastDecision>(db(),
-    `SELECT e.type, e.version_id, v.number AS version_number, coalesce(e.detail->>'note', '') AS note, e.actor_name AS by, e.created_at AS at
+    `SELECT e.type, e.version_id, v.number AS version_number, coalesce(e.detail->>'note', '') AS note, e.actor_name AS by, e.created_at AS at,
+            coalesce((e.detail->>'ownAd')::boolean, false) AS own_ad
      FROM events e JOIN versions v ON v.id = e.version_id
      WHERE e.asset_id = $1 AND e.type IN ('approved', 'changes_requested') ORDER BY e.id DESC LIMIT 1`, [assetId]);
   return found ?? null;

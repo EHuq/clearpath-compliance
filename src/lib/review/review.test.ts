@@ -5,6 +5,7 @@ const fake = vi.hoisted(() => ({ rules: [] as NewFinding[] }));
 vi.mock("../checks/rules", () => ({ runRules: () => fake.rules, matchRates: () => [] }));
 vi.mock("../checks/ai", () => ({ runAiCheck: async () => ({ status: "complete", findings: [], cached: false }) }));
 
+import { describeEvent, listEvents } from "../audit";
 import { getAsset, submitAsset, submitRevision } from "../core/assets";
 import { finishChecks } from "../core/checks";
 import { closeDb, db, rows } from "../core/db";
@@ -80,6 +81,16 @@ describe("approving", () => {
     expect(await events()).toEqual([{ type: "approved", detail: { version: 1, note: "Good", withoutAi: false } }]);
     expect(await lastDecision(1)).toMatchObject({ type: "approved", versionId, versionNumber: 1, note: "Good", by: "Priya Shah" });
     expect(await code(approve(versionId, { acknowledgeNoAi: false }, priya))).toBe("wrong_status");
+  });
+  it("lets a lead approve their own ad, and says so on record", async () => {
+    fake.rules = [];
+    const { versionId } = await submitAsset(sampleAd, staff("ruth"));
+    await finishChecks(versionId);
+    await approve(versionId, { acknowledgeNoAi: false }, staff("ruth"));
+    expect((await events())[0].detail).toEqual({ version: 1, withoutAi: false, ownAd: true });
+    expect(await lastDecision(1)).toMatchObject({ by: "Ruth Adler", ownAd: true });
+    const { events: [latest] } = await listEvents({ type: "approved" });
+    expect(describeEvent(latest)).toBe("Approved version 1 of an ad they sent themselves");
   });
   it("enforces every blocker on the server", async () => {
     const { versionId, ids: [id] } = await submitted([finding()], false);

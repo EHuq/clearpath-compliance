@@ -35,7 +35,7 @@ function Item({ ad, href, open, lead, children }: { ad: Asset; href: string; ope
   );
 }
 
-const VIEWS = [["all", "All"], ["mine", "Mine"], ["unassigned", "Unassigned"], ["quick", "Quick to clear"]] as const;
+const VIEWS = [["all", "All"], ["mine", "Mine"], ["unassigned", "Unassigned"], ["quick", "Clean"]] as const;
 export type View = (typeof VIEWS)[number][0];
 export const parseView = (show: string | string[] | undefined): View => VIEWS.find(([key]) => key === show)?.[0] ?? "all";
 export const inView = (queue: QueueItem[], view: View, me: StaffActor) => queue.filter((item) => view === "all" || (view === "quick" ? quickToClear(item) : item.assignedTo === (view === "mine" ? me.id : null)));

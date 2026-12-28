@@ -485,11 +485,11 @@ const FLOWS: Record<FlowId, Flow> = {
   },
   dashboard: {
     title: "Throughput dashboard",
-    summary: "How fast ads move, and where they wait.",
+    summary: "How fast ads move, where they wait, and any metric you want to add.",
     steps: [
       {
         title: "Check the speed of review", as: "ruth", path: () => "/dashboard", target: () => "stats",
-        tasks: () => [{ text: "Read the four numbers." }, { text: "Press Last 90 days to compare." }],
+        tasks: () => [{ text: "Read the four numbers." }, { text: "Press Last 90 days to compare, or pick a product or channel above." }],
         notice: "Time waiting on compliance is separate from time with the submitter, so the lead can see which side is slow.",
       },
       {
@@ -501,6 +501,15 @@ const FLOWS: Record<FlowId, Flow> = {
         title: "Find what to fix next", as: "ruth", path: () => "/dashboard", target: () => "bottlenecks",
         tasks: () => [{ text: "Find the status with the longest wait. Each block is an ad." }, { text: "Below the chart, find the most common finding." }],
         notice: "A common finding shows what to teach submitters. One that is often dismissed may be a false alarm.",
+      },
+      {
+        title: "Build your own metric", as: "ruth", path: () => "/dashboard", target: () => "metrics",
+        tasks: () => [
+          { text: "Press Add a metric, then pick an example or make your own choices. The preview follows along." },
+          { text: "Press Add to dashboard." },
+          { text: "In the table of ads further down, press a column heading to sort it." },
+        ],
+        notice: "This replaces the counts and pivot tables a team keeps in Excel. Each person's setup is remembered in their browser.",
       },
     ],
   },

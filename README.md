@@ -32,7 +32,7 @@ To explore without it, switch people with **Viewing as** in the menu:
 2. **Priya, reviewer:** open **Everyday card comparison** from the queue. Compare the versions, accept or dismiss the findings, and request changes. The next ad opens by itself.
 3. **Ruth, lead:** in **Partners**, show the BorrowBright Blog link and open the portal. This is what an affiliate sees.
 4. **Ruth:** in **Rates**, change the personal loan range to `9.49, 29.99` with the wording `9.49% to 29.99% APR`. Three live ads return to the top of the queue.
-5. Open **Audit trail** to see all of it, and **Dashboard** for turnaround times.
+5. Open **Audit trail** to see all of it, and **Dashboard** for turnaround times. Filter it, add your own metrics, sort the tables, or press **Customize** to move or hide sections.
 
 ![Review queue, sorted by urgency with reasons](docs/queue.png)
 
@@ -90,3 +90,4 @@ The AI check needs a free [Gemini API key](https://aistudio.google.com/apikey) a
 - An ad that was already sent back keeps the old rate in its feedback if a rate changes. The new version is checked against the new rate.
 - Video, audio and PDF files are not supported. Paste their text instead.
 - Dashboard figures come from sample data and do not measure a real team.
+- Each person's dashboard setup is kept in a browser cookie, because this public demo has no sign-in. With real accounts it would be saved in the database and could be shared.

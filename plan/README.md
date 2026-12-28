@@ -33,6 +33,7 @@ All seven features and every ticket were built. The database schema is exactly a
 | Change | Why |
 | --- | --- |
 | A lead can do everything, including approving an ad they sent. The plan kept submitting and approving apart | Requested after trying the app. Such an approval is marked on the ad, in the audit trail and in the export |
+| A reviewer can edit an ad during review and approve the result. The plan left every change to the submitter | Requested after trying the app. A small fix no longer costs a round trip, and the approval is marked as including their edits |
 | The queue and the open ad share one screen, like an inbox. The plan had two pages | A reviewer keeps their place in the list. Giving an ad to someone else now happens on the ad; the list offers only "Assign to me" |
 | The dashboard has filters, custom metrics, a table of ads and a movable layout. The plan had fixed numbers. `getMetrics` became `getDashboard` | A team used to Excel will want its own numbers |
 | A feature tour was added | Someone new can try every feature without instructions |

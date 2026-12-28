@@ -233,7 +233,7 @@ const FLOWS: Record<FlowId, Flow> = {
       {
         title: "See what the reviewer gets", as: "priya", path: adPath, target: () => "findings",
         tasks: () => [
-          { text: "Look at the ad you just submitted." },
+          { text: "Look at the ad you just submitted. The numbered blocks show each problem, and the darkest are the most serious." },
           { text: "Compare the findings with what Maya saw. If the AI check is still running, wait a moment." },
           { text: "Decide any open findings, then press Approve. The next ad opens." },
         ],
@@ -302,7 +302,7 @@ const FLOWS: Record<FlowId, Flow> = {
           { text: "On Pressure wording, press Dismiss and paste this reason:", copy: DISMISS_REASON },
           { text: "Press Dismiss finding." },
         ],
-        notice: "Numbers in the ad copy match the findings. A dismissal always needs a reason, and it stays on record.",
+        notice: "Each numbered block in the ad matches a finding, and darker means more serious. A dismissal always needs a reason, and it stays on record.",
         check: {
           done: async (vars) => await sentBack(vars) || (await detailOf(vars)).findings.every(({ decision }) => decision !== "open"),
           waiting: "Some findings still need a decision.",
@@ -480,6 +480,18 @@ const FLOWS: Record<FlowId, Flow> = {
         title: "Open one", as: "priya", path: adPath, target: () => "findings",
         tasks: () => [{ text: "Find the finding about the old rate." }, { text: "Read its suggested fix." }],
         notice: "It quotes the old number and gives the new approved wording as the fix.",
+      },
+      {
+        title: "Fix it and approve it", as: "priya", path: adPath, target: () => "ad",
+        tasks: async (vars) => [
+          { text: "Press Edit this ad." },
+          { text: "Replace the outdated rate with this, wherever it appears:", copy: (await rateOf(vars)).display },
+          { text: "Watch the fixed rules update as you type, then press Save and check." },
+          { text: "Read what changed. When the AI check finishes, decide anything left and press Approve." },
+        ],
+        notice: "No round trip for a small fix. The partner sees the approved wording, and the audit trail says who edited it and who approved it.",
+        // The ad was approved before the rate changed, so only an approval since then counts.
+        check: { done: async (vars) => { const { asset } = await detailOf(vars); return asset.status === "approved" && (asset.approvedAt?.getTime() ?? 0) >= vars.startedAt; }, waiting: "The ad isn't approved yet." },
       },
     ],
   },

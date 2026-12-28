@@ -44,6 +44,9 @@ export const submissionSchema = contentSchema.extend({
 export const revisionSchema = contentSchema.extend({
   changeNote: z.string().trim().min(3, "Say what you changed.").max(500),
 });
+/** A reviewer's own changes. The note is optional, because the changed words are shown. */
+export const editSchema = contentSchema.extend({ changeNote: z.string().trim().max(500).default("") });
+export type EditInput = z.infer<typeof editSchema>;
 export type SubmissionInput = z.infer<typeof submissionSchema> & { image?: UploadedImage };
 /** keepImage: true carries the previous version's image forward. */
 export type RevisionInput = z.infer<typeof revisionSchema> & { image?: UploadedImage; keepImage: boolean };
@@ -78,6 +81,7 @@ export interface Version {
   checkNote: string | null;
   checkStartedAt: Date;
   createdBy: string;
+  byReviewer: boolean; // edited during review, not sent by the submitter
   createdAt: Date;
 }
 
@@ -124,7 +128,7 @@ export interface CheckInput {
 }
 
 export type EventType =
-  | "submitted" | "revised" | "check_completed" | "check_failed"
+  | "submitted" | "revised" | "edited" | "check_completed" | "check_failed"
   | "assigned" | "finding_accepted" | "finding_dismissed" | "finding_reopened"
   | "changes_requested" | "approved" | "withdrawn"
   | "rate_changed" | "rereview_opened" | "partner_added" | "partner_link_replaced";

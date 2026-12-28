@@ -6,12 +6,12 @@ vi.mock("../checks/rules", () => ({ runRules: () => fake.rules, matchRates: () =
 vi.mock("../checks/ai", () => ({ runAiCheck: async () => ({ status: "complete", findings: [], cached: false }) }));
 
 import { describeEvent, listEvents } from "../audit";
-import { getAsset, submitAsset, submitRevision } from "../core/assets";
+import { editInReview, getAsset, submitAsset, submitRevision } from "../core/assets";
 import { finishChecks } from "../core/checks";
 import { closeDb, db, rows } from "../core/db";
 import { AppError } from "../core/errors";
 import { resetDatabase, sampleAd, staff, testPartner } from "../core/testing";
-import { approvalState, approve, decideFinding, highlight, lastDecision, requestChanges } from "./index";
+import { approvalState, approve, comparedWith, decideFinding, highlight, lastDecision, requestChanges } from "./index";
 
 const finding = (over: Partial<NewFinding> = {}): NewFinding => ({ ruleId: "fee-claim", origin: "rule", severity: "high", location: "body", quote: "No hidden fees", explanation: "e", suggestedFix: "f", ...over });
 const code = (work: Promise<unknown>) => work.then(() => "ok", (error) => (error instanceof AppError ? error.code : String(error)));
@@ -117,6 +117,49 @@ describe("approving", () => {
     const results = await Promise.all([code(approve(versionId, { acknowledgeNoAi: false }, priya)), code(requestChanges(versionId, "Please reword", staff("daniel")))]);
     expect(results.sort()).toEqual(["ok", "wrong_status"]);
     expect(await events()).toHaveLength(1);
+  });
+});
+
+describe("editing during review", () => {
+  const edit = { body: "New copy", disclosures: "", changeNote: "" };
+  it("saves a checked version that the same reviewer can approve, on record", async () => {
+    const { versionId } = await submitted([finding()]);
+    const { queuedAt } = (await getAsset(1))!.asset;
+    fake.rules = [];
+    const { versionId: edited } = await editInReview(1, versionId, edit, priya);
+    expect(await code(approve(edited, { acknowledgeNoAi: false }, priya))).toBe("blocked"); // checked again first
+    await finishChecks(edited);
+    await approve(edited, { acknowledgeNoAi: false }, priya);
+    const { asset, versions } = (await getAsset(1))!;
+    expect(asset).toMatchObject({ status: "approved", queuedAt });
+    expect(versions).toMatchObject([{ number: 2, body: "New copy", createdBy: "Priya Shah", byReviewer: true }, { number: 1, body: sampleAd.body, byReviewer: false }]);
+    expect(await events()).toEqual([{ type: "edited", detail: { version: 2 } }, { type: "approved", detail: { version: 2, withoutAi: false, ownEdits: true } }]);
+    expect((await listEvents({})).events.map(describeEvent)).toEqual(expect.arrayContaining(["Approved version 2 with their own edits", "Edited the ad during review and saved it as version 2"]));
+    expect(await lastDecision(1)).toMatchObject({ ownAd: false, ownEdits: true });
+  });
+  it("keeps an ad in re-review, and lets another reviewer approve without the mark", async () => {
+    const { versionId } = await submitted();
+    await db().query("UPDATE assets SET status = 'needs_rereview'");
+    const { versionId: edited } = await editInReview(1, versionId, edit, staff("daniel"));
+    expect((await getAsset(1))!.asset.status).toBe("needs_rereview");
+    await finishChecks(edited);
+    await approve(edited, { acknowledgeNoAi: false }, priya);
+    expect((await events()).at(-1)!.detail).toEqual({ version: 2, withoutAi: false });
+  });
+  it("refuses other roles, old versions, unchanged text and ads not in review", async () => {
+    const { versionId } = await submitted();
+    expect(await code(editInReview(1, versionId, edit, staff("maya")))).toBe("forbidden");
+    expect(await code(editInReview(1, versionId, edit, await testPartner("Partner A")))).toBe("forbidden");
+    expect(await code(editInReview(1, versionId + 1, edit, priya))).toBe("stale");
+    expect(await code(editInReview(1, versionId, { ...edit, body: sampleAd.body, disclosures: sampleAd.disclosures }, priya))).toBe("invalid");
+    await requestChanges(versionId, "Please reword", priya);
+    expect(await code(editInReview(1, versionId, edit, priya))).toBe("wrong_status");
+  });
+  it("compares with the submitter's own version", () => {
+    const [sent, resent, editedOnce, editedTwice] = [false, false, true, true].map((byReviewer, index) => ({ byReviewer, number: index + 1 }));
+    expect(comparedWith([sent])).toBeUndefined();
+    expect(comparedWith([resent, sent])).toBe(sent);
+    expect(comparedWith([editedTwice, editedOnce, resent, sent])).toBe(resent);
   });
 });
 

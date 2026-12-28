@@ -87,6 +87,9 @@ describe("skipped steps", () => {
   it("reopens live ads by changing the rate once", async () => {
     const { active } = await walk("rates");
     expect((await adOf(active.vars.ref!)).asset.status).toBe("needs_rereview");
+    // It was approved before this walkthrough, which must not count as finishing the last step.
+    const fresh = await startFlow("rates");
+    expect(await progress(fresh)).toBeNull();
     const changes = () => rows(db(), "SELECT id FROM events WHERE type = 'rate_changed'");
     const before = (await changes()).length;
     await moveTo(await moveTo(active, 0), 3);

@@ -2,10 +2,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { currentStaff } from "@/lib/core/actors";
-import { readImage, submitRevision, withdrawAsset } from "@/lib/core/assets";
+import { editInReview, readImage, submitRevision, withdrawAsset } from "@/lib/core/assets";
 import { retryChecks } from "@/lib/core/checks";
 import { toResult } from "@/lib/core/errors";
-import { revisionSchema, type Result } from "@/lib/core/types";
+import { editSchema, revisionSchema, type EditInput, type Result } from "@/lib/core/types";
 import { nextInQueue } from "@/lib/queue";
 import { approve, decideFinding, requestChanges } from "@/lib/review";
 
@@ -68,6 +68,14 @@ export async function reviseAction(assetId: number, versionId: number, form: For
     const input = revisionSchema.parse({ body: form.get("body"), disclosures: form.get("disclosures"), changeNote: form.get("changeNote") });
     const image = await readImage(form.get("image"));
     await submitRevision(id.parse(assetId), id.parse(versionId), { ...input, image, keepImage: form.get("keepImage") === "on" }, await currentStaff());
+    refresh();
+    return undefined;
+  });
+}
+
+export async function editAction(assetId: number, versionId: number, input: EditInput): Promise<Result> {
+  return toResult(async () => {
+    await editInReview(id.parse(assetId), id.parse(versionId), editSchema.parse(input), await currentStaff());
     refresh();
     return undefined;
   });

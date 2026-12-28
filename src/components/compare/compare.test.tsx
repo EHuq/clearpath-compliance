@@ -10,7 +10,7 @@ const finding = (over: Partial<Finding> = {}): Finding => ({
 });
 const version = (number: number, over: Partial<Version> = {}): Version => ({
   id: number, assetId: 1, number, body: "Same copy", disclosures: "", hasImage: false, changeNote: "", checkStatus: "complete", checkNote: null,
-  checkStartedAt: new Date(0), createdBy: "Maya Chen", createdAt: new Date(0), ...over,
+  checkStartedAt: new Date(0), createdBy: "Maya Chen", byReviewer: false, createdAt: new Date(0), ...over,
 });
 const render = (before: Version, after: Version, old: Finding[] = [], current: Finding[] = []) =>
   renderToStaticMarkup(<VersionCompare before={before} after={after} beforeFindings={old} afterFindings={current} imageUrl={(id) => `/img/${id}`} />);

@@ -25,12 +25,13 @@ Any other move is refused with `wrong_status`.
 | Action | Marketer | Reviewer | Lead | Partner |
 | --- | --- | --- | --- | --- |
 | Submit, revise, withdraw | Internal ads | | Any ad | Own ads only |
+| Edit an ad that is in review | | Yes | Yes | |
 | Decide findings, approve, request changes | | Yes | Yes | |
 | Assign, retry the AI check | | Yes | Yes | |
 | Change rates, manage partners | | | Yes | |
 | See and export the audit trail | Yes | Yes | Yes | |
 
-A marketer can revise any internal ad, because this is a small demo team. A reviewer can't submit, so they never approve their own ad.
+A marketer can revise any internal ad, because this is a small demo team. A reviewer can't submit ads. They can edit one during review and approve the result, so a small fix doesn't need a round trip. The approval then says it includes their own edits.
 
 A lead can do everything, including sending or withdrawing an affiliate's ad. The screens are not designed around a lead doing a marketer's job, but nothing blocks it. If a lead approves an ad they sent a version of, the approval says so on the ad, in the audit trail and in the export.
 
@@ -47,6 +48,8 @@ A lead can do everything, including sending or withdrawing an affiliate's ad. Th
 2. For each finding they **accept** it (it must be fixed) or **dismiss** it with a reason. If it was dismissed on an earlier version, the old reason is shown and can be reused.
 3. They **approve**, or **request changes**. Accepted findings go to the submitter with their fixes.
 4. The next ad opens.
+
+**A reviewer can also fix the ad themselves.** They press **Edit this ad**, and the fixed rules run as they type. Saving adds a version, runs both checks and shows what changed from the submitter's version. The ad keeps its status and place in the queue until someone approves it. The submitter's version stays on record, and they see the approved wording.
 
 Approval is blocked while the check is running, while a high or medium finding is open, or while any finding is accepted. If the AI did not run, the reviewer must tick "I reviewed this without the AI check", and that is recorded.
 

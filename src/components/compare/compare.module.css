@@ -1,0 +1,12 @@
+.text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; background: var(--sunken); border-radius: 4px; }
+.text ins { background: var(--good-tint); color: var(--good); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
+.text del { background: var(--high-tint); color: var(--high); text-decoration: line-through; }
+.images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--gap); }
+.images figure { display: grid; gap: 6px; align-content: start; }
+.images img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+.groups { display: grid; gap: 14px; }
+.list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.list li { display: grid; gap: 4px; }
+.quote { overflow-wrap: anywhere; color: var(--muted); }
+/* Read by screen readers, hidden from view. */
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

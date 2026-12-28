@@ -170,6 +170,22 @@ function newRate(rate: Rate): Pick<Rate, "percents" | "display"> {
   const [first, second] = NEW_RATES[rate.id];
   return first.percents[0] === rate.percents[0] ? second : first;
 }
+/** An ad's text with the current rate, and its repayment example worked out again. Null when it already matches, because the rate was changed back. */
+async function currentText(vars: Vars): Promise<AdText | null> {
+  const { versions: [latest] } = await detailOf(vars);
+  const { id, percents } = await rateOf(vars);
+  const [change] = await rows<{ from: string }>(db(), "SELECT detail->>'from' AS from FROM events WHERE type = 'rate_changed' AND detail->>'rateId' = $1 ORDER BY id DESC LIMIT 1", [id]);
+  const old = [...(change?.from ?? "").matchAll(/(\d+(?:\.\d+)?)%/g)].map((match) => Number(match[1]));
+  const update = (text: string) => text
+    .replace(/(\d+(?:\.\d+)?)%/g, (all, value: string) => { const index = old.indexOf(Number(value)); return percents[index] === undefined ? all : `${percents[index]}%`; })
+    .replace(/(Example: [^$]*\$)([\d,]+)(.*? )(\d+)( monthly payments of \$)[\d,]+\.\d\d/g, (_, lead: string, amount: string, middle: string, months: string, label: string) => {
+      const monthly = percents[0] / 1200;
+      const payment = Number(amount.replaceAll(",", "")) * monthly / (1 - (1 + monthly) ** -Number(months));
+      return `${lead}${amount}${middle}${months}${label}${payment.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    });
+  const [body, disclosures] = [update(latest.body), update(latest.disclosures)];
+  return body === latest.body && disclosures === latest.disclosures ? null : { body, disclosures };
+}
 const rateChanged = async (vars: Vars) => (await rateOf(vars)).updatedAt.getTime() >= vars.startedAt;
 async function rateOf(vars: Vars): Promise<Rate> {
   return await getRate(vars.rateId ?? "") ?? Promise.reject(gone());
@@ -483,12 +499,18 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Fix it and approve it", as: "priya", path: adPath, target: () => "ad",
-        tasks: async (vars) => [
-          { text: "Press Edit this ad." },
-          { text: "Replace the outdated rate with this, wherever it appears:", copy: (await rateOf(vars)).display },
-          { text: "Watch the fixed rules update as you type, then press Save and check." },
-          { text: "Read what changed. When the AI check finishes, decide anything left and press Approve." },
-        ],
+        tasks: async (vars) => {
+          const fixed = await currentText(vars);
+          if (!fixed) return [{ text: "This ad now has the current rate. Read what changed, and wait if the AI check is running. Dismiss any finding that no longer applies." }, { text: "Press Approve." }];
+          const { body, disclosures } = fixed;
+          return [
+            { text: "Press Edit this ad." },
+            { text: "Replace the ad copy with this. Only the rate is new:", copy: body },
+            { text: "Replace the disclosures with this:", copy: disclosures },
+            { text: "Watch the fixed rules update as you type, then press Save and check." },
+            { text: "Read what changed. When the AI check finishes, decide anything left and press Approve." },
+          ];
+        },
         notice: "No round trip for a small fix. The partner sees the approved wording, and the audit trail says who edited it and who approved it.",
         // The ad was approved before the rate changed, so only an approval since then counts.
         check: { done: async (vars) => { const { asset } = await detailOf(vars); return asset.status === "approved" && (asset.approvedAt?.getTime() ?? 0) >= vars.startedAt; }, waiting: "The ad isn't approved yet." },

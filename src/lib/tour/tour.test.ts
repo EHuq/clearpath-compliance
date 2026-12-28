@@ -87,6 +87,12 @@ describe("skipped steps", () => {
   it("reopens live ads by changing the rate once", async () => {
     const { active } = await walk("rates");
     expect((await adOf(active.vars.ref!)).asset.status).toBe("needs_rereview");
+    for (const last of [active, (await walk("rates")).active]) {
+      const { asset } = await adOf(last.vars.ref!);
+      const [body, disclosures = ""] = (await tourView({ active: last, done: [] })).active!.tasks.flatMap(({ copy }) => copy ?? []);
+      expect(body).toBeTruthy();
+      expect(runRules({ ...asset, body, disclosures, rates: await getRates(asset.product) })).toEqual([]);
+    }
     // It was approved before this walkthrough, which must not count as finishing the last step.
     const fresh = await startFlow("rates");
     expect(await progress(fresh)).toBeNull();

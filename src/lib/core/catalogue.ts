@@ -3,7 +3,6 @@
  *
  * basis "read":   we read this source on 2026-12-28 (see the findings doc).
  * basis "policy": an assumed ClearPath house rule. Shown as "ClearPath policy", never as law.
- * basis "verify": A1 must open the source and confirm the wording before release, or change it to "policy".
  *
  * This is a product rule set, not legal advice.
  */
@@ -18,7 +17,7 @@ export interface Rule {
   products?: Product[];
   channels?: Channel[];
   sources?: Source[];
-  basis: "read" | "policy" | "verify";
+  basis: "read" | "policy";
   citation: string;
   url?: string;
   /** What triggers the finding. A1 implements this; A2 sends it to the model. */
@@ -32,6 +31,8 @@ const Z24 = "https://www.consumerfinance.gov/rules-policy/regulations/1026/2026-
 const Z16 = "https://www.consumerfinance.gov/rules-policy/regulations/1026/2026-04-08/16/";
 const REG_N = "https://www.law.cornell.edu/cfr/text/12/1014.3";
 const ENDORSE = "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking?mode=jqm";
+const CFR_255 = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255";
+const CAN_SPAM = "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business";
 const CREDIT_KARMA = "https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-takes-action-stop-credit-karma-tricking-consumers-allegedly-false-pre-approved-credit-offers";
 const LENDING_CLUB = "https://www.ftc.gov/news-events/news/press-releases/2021/07/lendingclub-agrees-pay-18-million-settle-ftc-charges";
 const REG_B = "https://www.gtlaw.com/en/insights/2026/5/cfpb-final-rule-revises-ecoa-framework-narrows-disparate-impact-and-discouragement-standards";
@@ -58,13 +59,13 @@ export const CATALOGUE: Rule[] = [
     when: "The ad says the mortgage eliminates, wipes out, erases or forgives debt.",
     fix: "Describe paying off other debt with the loan, and do not say that debt goes away." },
   // Credit cards
-  { id: "card-terms-missing", name: "Card cost terms missing", kind: "fixed", severity: "high", products: ["credit_card"], basis: "verify", citation: "Reg Z 1026.16(b)", url: Z16,
+  { id: "card-terms-missing", name: "Card cost terms missing", kind: "fixed", severity: "high", products: ["credit_card"], basis: "read", citation: "Reg Z 1026.16(b)(1)", url: Z16,
     when: "The ad mentions an APR, finance charge or annual fee, including \"no annual fee\", without the ongoing APR and the annual fee.",
     fix: "State the ongoing variable APR and the annual fee." },
-  { id: "card-intro-label", name: "Intro rate not labelled", kind: "fixed", severity: "high", products: ["credit_card"], basis: "verify", citation: "Reg Z 1026.16(g)", url: Z16,
+  { id: "card-intro-label", name: "Intro rate not labelled", kind: "fixed", severity: "high", products: ["credit_card"], basis: "read", citation: "Reg Z 1026.16(g)(3)", url: Z16,
     when: "A promotional rate such as \"0% APR\" appears without \"intro\" or \"introductory\" right beside it. Check every mention.",
     fix: "Put \"intro\" beside each promotional rate." },
-  { id: "card-intro-end", name: "Intro period or later APR not prominent", kind: "fixed", severity: "high", products: ["credit_card"], basis: "verify", citation: "Reg Z 1026.16(g)", url: Z16,
+  { id: "card-intro-end", name: "Intro period or later APR not prominent", kind: "fixed", severity: "high", products: ["credit_card"], basis: "read", citation: "Reg Z 1026.16(g)(4)", url: Z16,
     when: "A promotional rate appears, but the main copy does not give both how long it lasts and the APR afterwards. Having them only in the disclosures still counts as missing.",
     fix: "Beside the first mention, say when the intro rate ends and what the APR is afterwards." },
   // All products
@@ -96,7 +97,7 @@ export const CATALOGUE: Rule[] = [
   { id: "affiliate-disclosure", name: "Affiliate disclosure missing or unclear", kind: "fixed", severity: "high", sources: ["affiliate"], basis: "read", citation: "FTC endorsement guidance", url: ENDORSE,
     when: "Affiliate content does not say in plain words that the partner is paid. \"Affiliate link\" alone does not count.",
     fix: "Near the recommendation, add \"We earn a commission if you apply through links on this page.\"" },
-  { id: "email-opt-out", name: "Email opt-out missing", kind: "fixed", severity: "high", channels: ["email"], basis: "verify", citation: "CAN-SPAM Act",
+  { id: "email-opt-out", name: "Email opt-out missing", kind: "fixed", severity: "high", channels: ["email"], basis: "read", citation: "CAN-SPAM Act", url: CAN_SPAM,
     when: "A marketing email has no unsubscribe wording or no postal address.",
     fix: "Add an unsubscribe link and ClearPath's postal address." },
   { id: "sms-opt-out", name: "Text opt-out missing", kind: "fixed", severity: "high", channels: ["sms"], basis: "policy", citation: "ClearPath policy: text messages",
@@ -112,7 +113,7 @@ export const CATALOGUE: Rule[] = [
   { id: "discouragement", name: "Discourages protected groups", kind: "judgement", severity: "high", basis: "read", citation: "Reg B, as amended July 21, 2026", url: REG_B,
     when: "A statement or image would lead a reasonable person to believe that credit would be denied, or offered on worse terms, because of race, sex, age, religion, national origin, marital status or public assistance income. Choosing an audience is not enough.",
     fix: "Remove the statement or image." },
-  { id: "testimonial", name: "Testimonial may mislead", kind: "judgement", severity: "medium", basis: "verify", citation: "FTC Endorsement Guides, 16 CFR 255",
+  { id: "testimonial", name: "Testimonial may mislead", kind: "judgement", severity: "medium", basis: "read", citation: "FTC Endorsement Guides, 16 CFR 255.2(b) and 255.5(a)", url: CFR_255,
     when: "A customer result is presented as typical without support, or a paid endorser is not identified.",
     fix: "State what customers typically experience, and disclose any payment." },
   { id: "image-disclosure", name: "Disclosure hard to read in the image", kind: "judgement", severity: "medium", basis: "policy", citation: "ClearPath policy: clear and prominent",

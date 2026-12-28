@@ -52,7 +52,7 @@ flowchart LR
 - [ ] Every fixed rule has a matcher, one test ad that triggers it and one that does not.
 - [ ] Percent tests cover ranges, cash back, down payments and discounts.
 - [ ] Every quote appears word for word in the ad.
-- [ ] Rules marked `verify` are confirmed at the source, or changed to `policy` through F1's owner.
+- [x] Rules marked `verify` are confirmed at the source, or changed to `policy` through F1's owner.
 
 ### A2 AI check
 **Owns** `src/lib/checks/ai/**`. **Needs** a Gemini API key for the live test.

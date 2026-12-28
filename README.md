@@ -2,6 +2,8 @@
 
 ClearPath Financial is a fictional lender that sells personal loans, credit cards and mortgage prequalification through its own channels and affiliates. Its compliance marketing team reviews every ad with Excel and email, and that slows growth. ClearPath Review replaces the spreadsheet and the threads, so the same team can clear more ads.
 
+**[Open the live demo](https://clearpath-compliance-mu.vercel.app)**
+
 ![Review screen: flagged words in the ad, version changes, and each finding with its source](docs/review.png)
 
 ## How it saves time
@@ -20,7 +22,7 @@ The AI never approves or rejects anything. A person makes every decision.
 
 ## Try it in five minutes
 
-There is no login. Switch people with **Viewing as** in the header.
+Open the [live demo](https://clearpath-compliance-mu.vercel.app). There is no login. Switch people with **Viewing as** in the header.
 
 1. **Maya, marketer:** open **Submit an ad**. Choose Credit card and Social, paste `0% APR! Guaranteed approval and no hidden fees.`, and press **Check draft**. Then submit it.
 2. **Priya, reviewer:** open **Everyday card comparison** from the queue. Compare the versions, accept or dismiss the findings, and request changes. The next ad opens by itself.

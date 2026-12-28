@@ -1,7 +1,7 @@
 /** Who is acting and what they may do. Owned by F1. */
 import type { Actor, StaffRole } from "./types";
 
-/** Demo staff. No passwords: evaluators switch between these in the header. */
+/** Demo staff. No passwords: visitors switch between these in the menu. */
 export const STAFF: { id: string; name: string; role: StaffRole }[] = [
   { id: "maya", name: "Maya Chen", role: "marketer" },
   { id: "priya", name: "Priya Shah", role: "reviewer" },

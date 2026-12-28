@@ -28,7 +28,7 @@ export function WeeklyChart({ weeks }: { weeks: Metrics["weekly"] }) {
         <div className={styles.plot} aria-hidden="true">
           {ticks.map((tick) => <div key={tick} className={styles.grid} style={{ bottom: `${(tick / top) * 100}%` }}><span>{tick}</span></div>)}
         </div>
-        <ol className={styles.weeks}>
+        <ol className={styles.weeks} data-many={weeks.length > 7}>
           {weeks.map((week) => {
             const text = `Week of ${shortDay(week.weekStart)}: ${week.submitted} submitted, ${week.approved} approved`;
             return (

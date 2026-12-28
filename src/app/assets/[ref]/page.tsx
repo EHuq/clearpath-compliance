@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VersionCompare } from "@/components/compare";
-import { FindingCard, Notice, PageHead, StatusBadge } from "@/components/ui";
+import { Facts, FindingItem, Notice, PageHead, StatusBadge } from "@/components/ui";
 import { can, currentStaff, STAFF } from "@/lib/core/actors";
 import { getAsset, parseRef } from "@/lib/core/assets";
 import { effectiveCheckStatus, TIMED_OUT_NOTE } from "@/lib/core/checks";
@@ -64,7 +64,7 @@ function CheckState({ version, status, canRetry }: { version: Version; status: "
   if (status === "complete") return <p className="small muted">Fixed rules and the AI check have run.</p>;
   if (status === "pending") return <Notice><RefreshWhileRunning />AI check running. The fixed rules have run, and this page updates by itself.</Notice>;
   return (
-    <Notice tone="warn">
+    <Notice>
       <div className="stack-tight">
         <p><span className="label">Rules only.</span> {version.checkNote ?? TIMED_OUT_NOTE}</p>
         {canRetry && <RetryCheck versionId={version.id} />}
@@ -107,9 +107,11 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
   return (
     <>
       <Decided value={(await searchParams).decided} here={asset.ref} />
-      <PageHead title={asset.title} actions={<StatusBadge status={asset.status} />}>
-        {asset.ref} · {PRODUCT_LABEL[asset.product]} · {CHANNEL_LABEL[asset.channel]} · From {asset.partnerName ? `${asset.partnerName} (affiliate)` : asset.submitterName} · Launches {formatDay(asset.launchDate)} · {assignee ? `Assigned to ${assignee}` : "Unassigned"}
-      </PageHead>
+      <PageHead title={asset.title} actions={<StatusBadge status={asset.status} />} />
+      <Facts items={[
+        ["Ad number", asset.ref], ["Product", PRODUCT_LABEL[asset.product]], ["Channel", CHANNEL_LABEL[asset.channel]],
+        ["From", asset.partnerName ? `${asset.partnerName} (affiliate)` : asset.submitterName], ["Launch", formatDay(asset.launchDate)], ["Reviewer", assignee ?? "Unassigned"],
+      ]} />
 
       {/* A note on an older version is still useful while the next one is reviewed. */}
       {decision && asset.status !== "withdrawn" && <DecisionNote decision={decision} />}
@@ -157,7 +159,7 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
         </div>
 
         <div className="stack">
-          <section className="stack" aria-labelledby="findings-title" data-tour="findings">
+          <section className="panel stack" aria-labelledby="findings-title" data-tour="findings">
             <h2 id="findings-title">{shown === current ? "Findings" : "What to fix"} ({shown.length})</h2>
             <CheckState version={latest} status={check} canRetry={reviewable && can(me, "check.retry")} />
             {shown.length === 0 ? (
@@ -166,11 +168,10 @@ export default async function ReviewPage({ params, searchParams }: { params: Pro
               <ol className={styles.findings}>
                 {shown.map((finding) => (
                   <li key={finding.id} id={`finding-${finding.id}`}>
-                    <p className={`small ${styles.number}`}>Finding {numbers.get(finding.id)}</p>
-                    <FindingCard finding={finding}>
+                    <FindingItem finding={finding} number={numbers.get(finding.id)}>
                       <FindingState finding={finding} />
                       {deciding && <FindingControls finding={{ id: finding.id, decision: finding.decision, prior: finding.prior }} />}
-                    </FindingCard>
+                    </FindingItem>
                   </li>
                 ))}
               </ol>

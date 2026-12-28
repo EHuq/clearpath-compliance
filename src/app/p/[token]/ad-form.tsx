@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { Field, fieldProps, FindingCard, Notice } from "@/components/ui";
+import { Field, fieldProps, FindingItem, Notice } from "@/components/ui";
 import type { DraftCheck } from "@/lib/core/checks";
 import { PRODUCT_LABEL } from "@/lib/core/format";
 import { MAX_IMAGE_BYTES, type Result } from "@/lib/core/types";
@@ -99,7 +99,7 @@ function CheckResult({ result: { status, note, findings }, edited }: { result: D
       {edited && <Notice tone="warn">You have edited the ad since this check. Check again to update it.</Notice>}
       {status === "rules_only" && <Notice tone="warn"><strong>Rules only.</strong> {note ?? "The AI check did not run."}</Notice>}
       <p className="muted">A ClearPath reviewer still makes the final decision. You can submit with problems open if you disagree.</p>
-      {findings.map((finding, index) => <FindingCard key={index} finding={finding} />)}
+      {findings.map((finding, index) => <FindingItem key={index} finding={finding} />)}
     </>
   );
 }

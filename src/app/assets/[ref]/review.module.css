@@ -1,13 +1,11 @@
-.copy { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; line-height: 1.65; }
-.copy mark { border-bottom: 2px solid var(--medium); }
-.ref { font-size: 0.72rem; font-weight: 700; line-height: 1; margin: 0 1px 0 2px; padding: 1px 5px; border-radius: 8px; background: var(--ink); color: #fff; text-decoration: none; vertical-align: super; }
-.image { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
-.findings { list-style: none; padding: 0; display: grid; gap: 12px; }
-.findings > li { scroll-margin-top: 12px; }
-.findings > li:target > article { outline: 3px solid var(--accent); }
-.number { font-weight: 700; margin-bottom: 4px; }
+.copy { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.2rem; line-height: 1.6; }
+.ref { font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 0 3px; color: var(--ink); text-decoration: none; vertical-align: super; }
+.ref:hover { color: var(--blue); text-decoration: underline; }
+.image { max-width: 100%; height: auto; }
+.findings { list-style: none; padding: 0; display: grid; gap: 24px; }
+.findings > li { scroll-margin-top: 16px; }
+.findings > li:target > article { outline: 2px solid var(--blue); outline-offset: 8px; }
 .history { padding-left: 0; list-style: none; display: grid; gap: 10px; }
 .history details > div { margin-top: 8px; }
-.history summary { cursor: pointer; }
 /* With one version, the ad stays in view beside a long list of findings. */
-@media (min-width: 861px) { .follow { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; } }
+@media (min-width: 861px) { .follow { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; } }

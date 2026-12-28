@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Notice, PageHead, StatusBadge } from "@/components/ui";
+import { PageHead, StatusBadge } from "@/components/ui";
 import { getRule } from "@/lib/core/catalogue";
 import type { AssetStatus } from "@/lib/core/types";
 import { getMetrics } from "@/lib/metrics";
@@ -17,8 +17,8 @@ const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? 
 
 function Stat({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="panel stack-tight">
-      <dt className="muted">{label}</dt>
+    <div className={styles.stat}>
+      <dt>{label}</dt>
       <dd className={value === NONE ? "muted" : styles.value}>{value}</dd>
       <dd className="small muted">{note}</dd>
     </div>
@@ -32,26 +32,27 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHead title="Dashboard" actions={(
-        <nav className="row" aria-label="Period">
+        <nav className="tabs" aria-label="Period">
           {([30, 90] as const).map((option) => (
-            <Link key={option} href={`/dashboard?days=${option}`} aria-current={option === days ? "page" : undefined}
-              className={`button button-small${option === days ? " button-primary" : ""}`}>Last {option} days</Link>
+            <Link key={option} href={`/dashboard?days=${option}`} aria-current={option === days ? "page" : undefined}>Last {option} days</Link>
           ))}
         </nav>
-      )}>How fast ads get through review, and where they wait.</PageHead>
-      <Notice>These figures come from sample data, plus anything done in this demo. They do not measure a real team.</Notice>
+      )}>
+        How fast ads get through review, and where they wait. These figures come from sample data, plus anything done in this demo. They do not measure a real team.
+      </PageHead>
 
-      <dl className={`grid-2 ${styles.stats}`} data-tour="stats">
-        <Stat label="Median time to approval" value={duration(metrics.medianHoursToApproval)} note="First submission to first approval" />
-        <Stat label="Of that, waiting on compliance" value={duration(metrics.medianHoursWaiting)} note="Median time in review. The rest is with the submitter" />
-        <Stat label="Approved first time" value={firstPassRate === null ? NONE : percent(firstPassRate)} note={medianRounds === null ? "No approvals in this period" : `Median ${count(medianRounds, "version")} per ad`} />
-        <Stat label="Ads approved" value={String(metrics.decided)} note={`First approvals in the last ${days} days`} />
-      </dl>
+      <div className={styles.overview}>
+        <dl data-tour="stats">
+          <Stat label="Median time to approval" value={duration(metrics.medianHoursToApproval)} note="First submission to first approval" />
+          <Stat label="Of that, waiting on compliance" value={duration(metrics.medianHoursWaiting)} note="Median time in review. The rest is with the submitter" />
+          <Stat label="Approved first time" value={firstPassRate === null ? NONE : percent(firstPassRate)} note={medianRounds === null ? "No approvals in this period" : `Median ${count(medianRounds, "version")} per ad`} />
+          <Stat label="Ads approved" value={String(metrics.decided)} note={`First approvals in the last ${days} days`} />
+        </dl>
+        <WeeklyChart weeks={metrics.weekly} />
+      </div>
 
-      <WeeklyChart weeks={metrics.weekly} />
-
-      <div className={`grid-2 ${styles.shrink}`} data-tour="bottlenecks">
-        <section className={`stack-tight ${styles.shrink}`}>
+      <div className={`grid-2 ${styles.shrink} ${styles.tables}`} data-tour="bottlenecks">
+        <section className={`stack ${styles.shrink}`}>
           <h2>Open now</h2>
           <div className="table-wrap">
             <table>
@@ -69,7 +70,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
           <p className="small muted">Time since each ad entered its current status.</p>
         </section>
-        <section className={`stack-tight ${styles.shrink}`}>
+        <section className={`stack ${styles.shrink}`}>
           <h2>Most common findings</h2>
           {metrics.topRules.length === 0 ? <div className="panel muted">No findings were decided in this period.</div> : (
             <div className="table-wrap">

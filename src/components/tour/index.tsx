@@ -96,7 +96,7 @@ function CopyText({ text }: { text: string }) {
   return (
     <div className={styles.copy}>
       <p ref={words} className="small pre">{text}</p>
-      <button type="button" className="button button-small" onClick={copy}><span aria-live="polite">{message}</span></button>
+      <button type="button" className="button button-small button-plain" onClick={copy}><span aria-live="polite">{message}</span></button>
     </div>
   );
 }
@@ -177,11 +177,11 @@ export function Tour({ view, staffId, panel: savedPanel }: { view: TourView; sta
 
   return (
     <>
-      <button type="button" className={`button button-primary ${styles.opener}`} data-panel={panel} onClick={() => show("open")}>Feature tour</button>
+      <button type="button" className={styles.opener} data-panel={panel} onClick={() => show("open")}><span>Feature tour</span></button>
       <aside className={styles.tour} data-panel={panel} aria-label="Feature tour" aria-busy={pending}>
         <div className={styles.head}>
           <h2>Feature tour</h2>
-          <button type="button" className="button button-small" onClick={() => show("closed")}>Hide</button>
+          <button type="button" className="button button-small button-plain" onClick={() => show("closed")}>Hide</button>
         </div>
 
         <div className={styles.body}>
@@ -194,7 +194,7 @@ export function Tour({ view, staffId, panel: savedPanel }: { view: TourView; sta
                     <button type="button" className={styles.flow} disabled={pending} onClick={() => run((here) => startTourAction(flow.id, here))}>
                       <strong>{flow.title}</strong>
                       <span className="small">{flow.summary}</span>
-                      <span className="small muted">{flow.steps} steps{flow.done && <span className={`badge badge-good ${styles.done}`}>Done</span>}</span>
+                      <span className="small muted">{flow.steps} steps{flow.done && ", done"}</span>
                     </button>
                   </li>
                 ))}
@@ -202,7 +202,7 @@ export function Tour({ view, staffId, panel: savedPanel }: { view: TourView; sta
             </>
           ) : (
             <>
-              <div><button type="button" className="button button-small" disabled={pending} onClick={() => run(() => endTourAction(false))}>All features</button></div>
+              <div><button type="button" className="button button-small button-plain" disabled={pending} onClick={() => run(() => endTourAction(false))}>All features</button></div>
               <h3>{active.title}</h3>
               <ol className={styles.steps}>
                 {active.steps.map((item, index) => (

@@ -40,17 +40,15 @@ export default async function AssetsPage({ searchParams }: PageProps<"/assets">)
     <>
       <PageHead title="All ads">Every ad submitted, newest first.</PageHead>
       {/* The key refills the fields when the URL changes, for example after Clear. */}
-      <Form action="/assets" key={active.toString()} className="panel stack" role="search" aria-label="Filter ads">
+      <Form action="/assets" key={active.toString()} className="filters" role="search" aria-label="Filter ads">
         <div className="field">
           <label htmlFor="q">Search</label>
           <input id="q" name="q" type="search" className="input" defaultValue={value("q")} placeholder="Title, submitter or CP-1001" />
         </div>
-        <div className="grid-2">
-          {select("status", "Status", Object.entries(STATUS_LABEL))}
-          {select("product", "Product", Object.entries(PRODUCT_LABEL))}
-          {select("channel", "Channel", Object.entries(CHANNEL_LABEL))}
-          {partners.length > 0 && select("partner", "Partner", partners.map((partner) => [String(partner.id), partner.name]))}
-        </div>
+        {select("status", "Status", Object.entries(STATUS_LABEL))}
+        {select("product", "Product", Object.entries(PRODUCT_LABEL))}
+        {select("channel", "Channel", Object.entries(CHANNEL_LABEL))}
+        {partners.length > 0 && select("partner", "Partner", partners.map((partner) => [String(partner.id), partner.name]))}
         <div className="row">
           <button type="submit" className="button button-primary">Filter</button>
           {active.size > 0 && <Link className="button" href="/assets">Clear</Link>}
@@ -69,7 +67,7 @@ export default async function AssetsPage({ searchParams }: PageProps<"/assets">)
               <tbody>
                 {items.map((ad) => (
                   <tr key={ad.id}>
-                    <td className="mono" style={{ whiteSpace: "nowrap" }}>{ad.ref}</td>
+                    <td className="ref">{ad.ref}</td>
                     <td style={{ minWidth: 180 }}><Link href={`/assets/${ad.ref}`}>{ad.title}</Link></td>
                     <td><StatusBadge status={ad.status} /></td>
                     <td>{PRODUCT_LABEL[ad.product]}</td>

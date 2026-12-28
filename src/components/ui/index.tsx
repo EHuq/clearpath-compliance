@@ -22,14 +22,19 @@ export function Notice({ tone, children }: { tone?: "warn" | "error" | "good"; c
 }
 
 const STATUS_TONE: Record<AssetStatus, string> = {
-  in_review: "badge-accent", changes_requested: "badge-medium", approved: "badge-good", needs_rereview: "badge-high", withdrawn: "",
+  in_review: "badge-review", changes_requested: "badge-changes", approved: "badge-approved", needs_rereview: "badge-problem", withdrawn: "",
 };
 export function StatusBadge({ status }: { status: AssetStatus }) {
   return <span className={`badge ${STATUS_TONE[status]}`}>{STATUS_LABEL[status]}</span>;
 }
 
-export function SeverityBadge({ severity }: { severity: Severity }) {
-  return <span className={`badge badge-${severity}`}>{SEVERITY_LABEL[severity]}</span>;
+export function SeverityLabel({ severity }: { severity: Severity }) {
+  return <span className={`level level-${severity}`}>{SEVERITY_LABEL[severity]}</span>;
+}
+
+/** Short facts about one thing, each under its label. */
+export function Facts({ items }: { items: [label: string, value: ReactNode][] }) {
+  return <dl className="facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
 /** Label, hint and error around one control. Give the control `fieldProps(name, error, hint)`. */
@@ -48,21 +53,21 @@ export function fieldProps(name: string, error?: string, hint?: string) {
   return { id: name, name, className: "input", "aria-invalid": error ? true : undefined, "aria-describedby": describedBy || undefined };
 }
 
-/** One finding: what is wrong, the exact words, the source and the fix. Pass decision buttons as children. */
-export function FindingCard({ finding, children }: { finding: NewFinding; children?: ReactNode }) {
+/** One finding: what is wrong, the exact words, the source and the fix. Pass decision buttons as children, and `number` where the ad text refers to it. */
+export function FindingItem({ finding, number, children }: { finding: NewFinding; number?: number; children?: ReactNode }) {
   const rule = getRule(finding.ruleId);
   return (
-    <article className="panel finding">
-      <div className="row">
-        <SeverityBadge severity={finding.severity} />
-        <h3>{rule.name}</h3>
+    <article className="finding">
+      <div className="finding-head">
+        <h3>{number !== undefined && `${number}. `}{rule.name}</h3>
+        <SeverityLabel severity={finding.severity} />
       </div>
-      {finding.quote && <blockquote>{finding.quote}</blockquote>}
+      {finding.quote && <blockquote><mark>{finding.quote}</mark></blockquote>}
       <p>{finding.explanation}</p>
       <p><span className="label">Fix:</span> {finding.suggestedFix}</p>
       <p className="small muted">
         {rule.url ? <a href={rule.url} target="_blank" rel="noreferrer">{rule.citation}</a> : rule.citation}
-        {" · "}{finding.origin === "ai" ? "AI suggestion" : "Fixed rule"}
+        {finding.origin === "ai" ? ", found by AI" : ", found by a fixed rule"}
       </p>
       {children}
     </article>

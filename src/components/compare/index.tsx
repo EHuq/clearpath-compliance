@@ -1,7 +1,7 @@
 /** Version comparison. Owned by C2. Used by the review screen (C1) and the affiliate portal (D1). Render it on the server. */
 import { diffArrays } from "diff";
 import type { ReactNode } from "react";
-import { Notice, SeverityBadge } from "@/components/ui";
+import { Notice, SeverityLabel } from "@/components/ui";
 import { getRule } from "@/lib/core/catalogue";
 import { normaliseQuote } from "@/lib/core/checks";
 import type { Finding, Version } from "@/lib/core/types";
@@ -90,7 +90,7 @@ function Group({ title, empty, findings }: { title: string; empty: string; findi
         <ul className={styles.list}>
           {findings.map((finding) => (
             <li key={finding.id}>
-              <span className="row"><SeverityBadge severity={finding.severity} /> {getRule(finding.ruleId).name}</span>
+              <span className={styles.item}><span>{getRule(finding.ruleId).name}</span><SeverityLabel severity={finding.severity} /></span>
               {finding.quote && <q className={`small ${styles.quote}`}>{finding.quote}</q>}
             </li>
           ))}

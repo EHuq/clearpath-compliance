@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Empty, PageHead, SeverityBadge, StatusBadge } from "@/components/ui";
+import { Empty, PageHead, StatusBadge } from "@/components/ui";
 import { can, currentStaff, STAFF, type StaffActor } from "@/lib/core/actors";
-import { CHANNEL_LABEL, formatDay, PRODUCT_LABEL } from "@/lib/core/format";
+import { CHANNEL_LABEL, formatDay, PRODUCT_LABEL, SEVERITY_LABEL } from "@/lib/core/format";
 import { SEVERITIES, type Asset } from "@/lib/core/types";
 import { getQueue, marketerAds, nextInQueue, type Priority, type QueueItem } from "@/lib/queue";
 import { AssignControl } from "./queue-assign";
@@ -17,7 +17,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/">) {
 }
 
 const VIEWS = [["all", "All"], ["mine", "Assigned to me"], ["unassigned", "Unassigned"]] as const;
-const LEVEL: Record<Priority["level"], [label: string, tone: string]> = { urgent: ["Urgent", "badge-high"], high: ["High", "badge-medium"], normal: ["Normal", ""] };
+const LEVEL: Record<Priority["level"], [label: string, tone: string]> = { urgent: ["Urgent", "level-high"], high: ["High", "level-medium"], normal: ["Normal", ""] };
 
 async function ReviewerQueue({ me, show }: { me: StaffActor; show: string | string[] | undefined }) {
   const [queue, next] = await Promise.all([getQueue(), nextInQueue(me.id, 0)]);
@@ -32,9 +32,9 @@ async function ReviewerQueue({ me, show }: { me: StaffActor; show: string | stri
       <PageHead title="Review queue" actions={next && <Link className="button button-primary" data-tour="review-next" href={`/assets/${next}`}>Review next ad</Link>}>
         Ads waiting on compliance, most urgent first.
       </PageHead>
-      <nav className="row" aria-label="Filter the queue">
+      <nav className="tabs" aria-label="Filter the queue">
         {VIEWS.map(([key, label]) => (
-          <Link key={key} className={`button button-small${key === view ? " button-primary" : ""}`} aria-current={key === view ? "page" : undefined} href={key === "all" ? "/" : `/?show=${key}`}>
+          <Link key={key} aria-current={key === view ? "page" : undefined} href={key === "all" ? "/" : `/?show=${key}`}>
             {label} ({lists[key].length})
           </Link>
         ))}
@@ -50,11 +50,11 @@ async function ReviewerQueue({ me, show }: { me: StaffActor; show: string | stri
             <tbody>
               {items.map((item) => (
                 <tr key={item.id} data-tour={`ad-${item.ref}`}>
-                  <td style={{ minWidth: 220 }}><AdCell ad={item} version={item.versionNumber} /></td>
+                  <td style={{ minWidth: 260 }}><AdCell ad={item} version={item.versionNumber} /></td>
                   <td style={{ minWidth: 200 }}>
                     <div className="stack-tight">
-                      <div><span className={`badge ${LEVEL[item.priority.level][1]}`}>{LEVEL[item.priority.level][0]}</span></div>
-                      <span className="small">{item.priority.reasons.join(" · ") || "No urgent signals"}</span>
+                      <div><span className={`level ${LEVEL[item.priority.level][1]}`}>{LEVEL[item.priority.level][0]}</span></div>
+                      <span className="small muted">{item.priority.reasons.map((reason, index) => (index === 0 ? reason : reason.toLowerCase())).join(", ") || "No urgent signals"}</span>
                     </div>
                   </td>
                   <td><Findings item={item} /></td>
@@ -75,9 +75,10 @@ async function ReviewerQueue({ me, show }: { me: StaffActor; show: string | stri
 function AdCell({ ad, version }: { ad: Asset; version?: number }) {
   return (
     <div className="stack-tight">
-      <Link href={`/assets/${ad.ref}`}><strong>{ad.title}</strong></Link>
+      <Link href={`/assets/${ad.ref}`}>{ad.title}</Link>
       <span className="small muted">
-        <span className="mono">{ad.ref}</span>{version ? ` · Version ${version}` : ""} · {PRODUCT_LABEL[ad.product]} · {CHANNEL_LABEL[ad.channel]} · {ad.submitterName}
+        <span className="ref">{ad.ref}</span>{version ? `, version ${version}` : ""}, from {ad.submitterName}
+        <br />{PRODUCT_LABEL[ad.product]}, {CHANNEL_LABEL[ad.channel].toLowerCase()}
       </span>
     </div>
   );
@@ -86,8 +87,8 @@ function AdCell({ ad, version }: { ad: Asset; version?: number }) {
 function Findings({ item }: { item: QueueItem }) {
   const counts = SEVERITIES.filter((severity) => item.openFindings[severity] > 0);
   return (
-    <div className="stack-tight">
-      {counts.map((severity) => <span key={severity} className="row" style={{ flexWrap: "nowrap" }}><SeverityBadge severity={severity} /> {item.openFindings[severity]}</span>)}
+    <div style={{ display: "grid", justifyItems: "start" }}>
+      {counts.map((severity) => <span key={severity} className={`level level-${severity}`}>{item.openFindings[severity]} {SEVERITY_LABEL[severity].toLowerCase()}</span>)}
       {counts.length === 0 && <span>None</span>}
       {item.checkStatus !== "complete" && <span className="small muted">{item.checkStatus === "pending" ? "AI check running" : "Rules only"}</span>}
     </div>
@@ -103,11 +104,11 @@ async function MarketerAds() {
       <PageHead title="Your ads" actions={<Link className="button button-primary" href="/submit">Submit an ad</Link>}>
         The marketing team&apos;s open ads. <Link href="/assets">All ads</Link> has approved, withdrawn and partner ads too.
       </PageHead>
-      <section className="stack-tight">
+      <section className="stack">
         <h2>Needs your changes ({toChange.length})</h2>
         {toChange.length > 0 ? <AdTable ads={toChange} /> : <Empty title="Nothing to change">Ads that compliance sends back appear here.</Empty>}
       </section>
-      <section className="stack-tight">
+      <section className="stack">
         <h2>With compliance ({waiting.length})</h2>
         {waiting.length > 0 ? <AdTable ads={waiting} /> : <Empty title="Nothing is waiting for review" />}
       </section>

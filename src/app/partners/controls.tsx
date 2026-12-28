@@ -12,7 +12,7 @@ function PrivateLink({ path, name }: { path: string; name: string }) {
   const copy = () => navigator.clipboard.writeText(url).then(() => setCopied("Copied"), () => setCopied("Select the link and copy it"));
   return (
     <div className="stack-tight" data-tour="partner-link">
-      <input className="input mono" readOnly value={url} aria-label={`Private link for ${name}`} onFocus={(event) => event.target.select()} />
+      <input className="input small" readOnly value={url} aria-label={`Private link for ${name}`} onFocus={(event) => event.target.select()} />
       <div className="row">
         <button type="button" className="button button-small" onClick={copy}>Copy link</button>
         <a className="button button-small" href={path} target="_blank" rel="noreferrer">Open portal</a>

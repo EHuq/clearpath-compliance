@@ -82,7 +82,7 @@ export function DecisionPanel({ assetId, assetRef, versionId, state }: { assetId
       <div className="row">
         <button type="button" className="button button-primary" disabled={pending || waiting.length > 0} aria-describedby={waiting.length > 0 ? "approve-blockers" : undefined}
           onClick={() => decide(() => approveAction(assetId, versionId, { note, acknowledgeNoAi: acknowledged }))}>{pending ? "Saving…" : "Approve"}</button>
-        <button type="button" className="button button-danger" disabled={pending} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
+        <button type="button" className="button" disabled={pending} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
       </div>
     </section>
   );
@@ -120,7 +120,7 @@ export function Withdraw({ assetId }: { assetId: number }) {
           <button type="button" className="button button-small button-danger" autoFocus disabled={pending} onClick={() => send(() => withdrawAction(assetId))}>{pending ? "Withdrawing…" : "Yes, withdraw"}</button>
           <button type="button" className="button button-small" disabled={pending} onClick={() => setAsking(false)}>Keep it</button>
         </div>
-      ) : <div><button type="button" className="button button-small" onClick={() => setAsking(true)}>Withdraw this ad</button></div>}
+      ) : <div><button type="button" className="button button-small button-plain" onClick={() => setAsking(true)}>Withdraw this ad</button></div>}
       {failure && <Notice tone="error">{failure.error}</Notice>}
     </div>
   );

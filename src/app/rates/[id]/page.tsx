@@ -20,7 +20,7 @@ function AdList({ title, note, ads }: { title: string; note: string; ads: Asset[
         {ads.map((ad) => (
           <li key={ad.id}>
             <Link href={`/assets/${ad.ref}`}>{ad.title}</Link> <StatusBadge status={ad.status} />
-            <div className="small muted">{ad.ref} · {ad.partnerName ?? "ClearPath marketing"}</div>
+            <div className="small muted">{ad.ref}, {ad.partnerName ?? "ClearPath marketing"}</div>
           </li>
         ))}
       </ul>

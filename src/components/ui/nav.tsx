@@ -17,7 +17,7 @@ export function TopBar({ staff, currentId }: { staff: { id: string; name: string
   useEffect(() => {
     if (last.current === currentId) return;
     last.current = currentId;
-    form.current?.animate([{ boxShadow: "0 0 0 0 #ffe39a" }, { boxShadow: "0 0 0 6px #ffe39a" }, { boxShadow: "0 0 0 0 #ffe39a" }], { duration: 700, iterations: 3 });
+    form.current?.animate([{ boxShadow: "0 0 0 0 #e1ad01" }, { boxShadow: "0 0 0 6px #e1ad01" }, { boxShadow: "0 0 0 0 #e1ad01" }], { duration: 700, iterations: 3 });
   }, [currentId]);
   // Affiliates never see staff navigation.
   if (path.startsWith("/p/")) {
@@ -34,7 +34,7 @@ export function TopBar({ staff, currentId }: { staff: { id: string; name: string
         </nav>
         <form action={switchRole} ref={form} className="role">
           <label htmlFor="staff">Viewing as</label>
-          <select id="staff" name="staff" key={currentId} defaultValue={currentId} onChange={() => form.current?.requestSubmit()}>
+          <select id="staff" className="input" name="staff" key={currentId} defaultValue={currentId} onChange={() => form.current?.requestSubmit()}>
             {staff.map((person) => <option key={person.id} value={person.id}>{person.name} ({person.role})</option>)}
           </select>
           <noscript><button className="button button-small">Switch</button></noscript>

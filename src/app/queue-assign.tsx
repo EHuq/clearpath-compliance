@@ -30,9 +30,9 @@ export function AssignControl({ assetId, adRef, assignedTo, meId, people }: { as
         </select>
         {choice !== saved
           ? <button type="button" className="button button-small button-primary" disabled={pending} onClick={() => save(choice)}>{pending ? "Saving…" : "Save"}</button>
-          : saved === "" && <button type="button" className="button button-small" aria-label={`Assign ${adRef} to me`} disabled={pending} onClick={() => { setChoice(meId); save(meId); }}>Assign to me</button>}
+          : saved === "" && <button type="button" className="button button-small button-plain" aria-label={`Assign ${adRef} to me`} disabled={pending} onClick={() => { setChoice(meId); save(meId); }}>Assign to me</button>}
       </div>
-      {error && <span className="small" role="alert" style={{ color: "var(--high)" }}>{error}</span>}
+      {error && <span className="small" role="alert" style={{ color: "var(--sepia)" }}>{error}</span>}
     </div>
   );
 }

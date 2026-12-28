@@ -27,10 +27,13 @@ export type Actor =
 
 export interface UploadedImage { data: Buffer; type: ImageType }
 
+/** Browser forms send line breaks as \r\n. Stored text uses \n, so quotes match and an unchanged revision is recognised. */
+const multiline = () => z.string().overwrite((text) => text.replace(/\r\n?/g, "\n")).trim();
+
 /** Text fields of a version. Used for drafts, first submissions and revisions. */
 export const contentSchema = z.object({
-  body: z.string().trim().min(1, "Add the ad copy.").max(20_000),
-  disclosures: z.string().trim().max(20_000).default(""),
+  body: multiline().min(1, "Add the ad copy.").max(20_000),
+  disclosures: multiline().max(20_000).default(""),
 });
 export const submissionSchema = contentSchema.extend({
   title: z.string().trim().min(3, "Give the ad a title.").max(140),

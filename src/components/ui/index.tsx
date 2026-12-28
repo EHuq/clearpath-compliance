@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { getRule } from "@/lib/core/catalogue";
 import { SEVERITY_LABEL, STATUS_LABEL } from "@/lib/core/format";
-import type { AssetStatus, NewFinding, Severity } from "@/lib/core/types";
+import { SEVERITIES, type AssetStatus, type NewFinding, type Severity } from "@/lib/core/types";
 
 export function PageHead({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
   return (
@@ -30,6 +30,18 @@ export function StatusBadge({ status }: { status: AssetStatus }) {
 
 export function SeverityLabel({ severity }: { severity: Severity }) {
   return <span className={`level level-${severity}`}>{SEVERITY_LABEL[severity]}</span>;
+}
+
+/** How many findings an ad has: one block each, and the counts in words. */
+export function FindingBlocks({ counts }: { counts: Record<Severity, number> }) {
+  const found = SEVERITIES.filter((severity) => counts[severity] > 0);
+  if (found.length === 0) return <span>No open findings</span>;
+  return (
+    <span className="row" style={{ gap: "2px 8px" }}>
+      <span className="blocks" aria-hidden="true">{found.flatMap((severity) => Array.from({ length: counts[severity] }, (_, index) => <i key={`${severity}${index}`} className={severity} />))}</span>
+      {found.map((severity) => `${counts[severity]} ${SEVERITY_LABEL[severity].toLowerCase()}`).join(", ")}
+    </span>
+  );
 }
 
 /** Short facts about one thing, each under its label. */

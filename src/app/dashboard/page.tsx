@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHead, StatusBadge } from "@/components/ui";
+import { PageHead } from "@/components/ui";
 import { getRule } from "@/lib/core/catalogue";
+import { STATUS_LABEL } from "@/lib/core/format";
 import type { AssetStatus } from "@/lib/core/types";
 import { getMetrics } from "@/lib/metrics";
 import styles from "./dashboard.module.css";
@@ -9,6 +10,10 @@ import { WeeklyChart } from "./weekly-chart";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+/** The path of an ad, in order, in the colours of the status labels. */
+const FLOW: [AssetStatus, "review" | "changes" | "problem" | "approved"][] = [["in_review", "review"], ["changes_requested", "changes"], ["needs_rereview", "problem"], ["approved", "approved"]];
+/** One block per ad reads well up to about two rows. */
+const MOST_BLOCKS = 16;
 const NONE = "Not enough data";
 const oneDecimal = (value: number) => String(Math.round(value * 10) / 10);
 const duration = (hours: number | null) => (hours === null ? NONE : hours < 48 ? `${oneDecimal(hours)} hours` : `${oneDecimal(hours / 24)} days`);
@@ -41,52 +46,48 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         How fast ads get through review, and where they wait. These figures come from sample data, plus anything done in this demo. They do not measure a real team.
       </PageHead>
 
+      <ul className={styles.flow} data-tour="bottlenecks" aria-label="Where ads are">
+        {FLOW.map(([status, tone]) => {
+          const { count: ads, oldestDays } = status === "approved" ? { count: metrics.decided, oldestDays: 0 } : metrics.backlog.find((row) => row.status === status) ?? { count: 0, oldestDays: 0 };
+          return (
+            <li key={status} className={styles[tone]}>
+              <h2>{STATUS_LABEL[status]}, {ads}</h2>
+              <div className={styles.ads} aria-hidden="true">{Array.from({ length: Math.min(ads, MOST_BLOCKS) }, (_, index) => <i key={index} />)}{ads > MOST_BLOCKS && <span className="small muted">and {ads - MOST_BLOCKS} more</span>}</div>
+              <p className="small muted">{status === "approved" ? `First approvals in the last ${days} days` : ads === 0 ? "Nothing waiting" : `Longest wait: ${oldestDays === 0 ? "under a day" : count(oldestDays, "day")}`}</p>
+            </li>
+          );
+        })}
+      </ul>
+
       <div className={styles.overview}>
-        <dl data-tour="stats">
-          <Stat label="Median time to approval" value={duration(metrics.medianHoursToApproval)} note="First submission to first approval" />
-          <Stat label="Of that, waiting on compliance" value={duration(metrics.medianHoursWaiting)} note="Median time in review. The rest is with the submitter" />
-          <Stat label="Approved first time" value={firstPassRate === null ? NONE : percent(firstPassRate)} note={medianRounds === null ? "No approvals in this period" : `Median ${count(medianRounds, "version")} per ad`} />
-          <Stat label="Ads approved" value={String(metrics.decided)} note={`First approvals in the last ${days} days`} />
-        </dl>
         <WeeklyChart weeks={metrics.weekly} />
+        <section className="panel" data-tour="stats">
+          <h2>Speed</h2>
+          <dl>
+            <Stat label="Median time to approval" value={duration(metrics.medianHoursToApproval)} note="First submission to first approval" />
+            <Stat label="Of that, waiting on compliance" value={duration(metrics.medianHoursWaiting)} note="Median time in review. The rest is with the submitter" />
+            <Stat label="Approved first time" value={firstPassRate === null ? NONE : percent(firstPassRate)} note={medianRounds === null ? "No approvals in this period" : `Median ${count(medianRounds, "version")} per ad`} />
+            <Stat label="Ads approved" value={String(metrics.decided)} note={`First approvals in the last ${days} days`} />
+          </dl>
+        </section>
       </div>
 
-      <div className={`grid-2 ${styles.shrink} ${styles.tables}`} data-tour="bottlenecks">
-        <section className={`stack ${styles.shrink}`}>
-          <h2>Open now</h2>
+      <section className="stack">
+        <h2>Most common findings</h2>
+        {metrics.topRules.length === 0 ? <p className="muted">No findings were decided in this period.</p> : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th scope="col">Status</th><th scope="col" className="num">Ads</th><th scope="col" className="num">Longest wait</th></tr></thead>
+              <thead><tr><th scope="col">Rule</th><th scope="col" className="num">Decided</th><th scope="col" className="num">Dismissed</th></tr></thead>
               <tbody>
-                {metrics.backlog.map(({ status, count: ads, oldestDays }) => (
-                  <tr key={status}>
-                    <td><StatusBadge status={status as AssetStatus} /></td>
-                    <td className="num">{ads}</td>
-                    <td className="num">{ads === 0 ? "None" : oldestDays === 0 ? "Under a day" : count(oldestDays, "day")}</td>
-                  </tr>
+                {metrics.topRules.map((rule) => (
+                  <tr key={rule.ruleId}><td>{getRule(rule.ruleId).name}</td><td className="num">{rule.count}</td><td className="num">{percent(rule.dismissedRate)}</td></tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="small muted">Time since each ad entered its current status.</p>
-        </section>
-        <section className={`stack ${styles.shrink}`}>
-          <h2>Most common findings</h2>
-          {metrics.topRules.length === 0 ? <div className="panel muted">No findings were decided in this period.</div> : (
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th scope="col">Rule</th><th scope="col" className="num">Decided</th><th scope="col" className="num">Dismissed</th></tr></thead>
-                <tbody>
-                  {metrics.topRules.map((rule) => (
-                    <tr key={rule.ruleId}><td>{getRule(rule.ruleId).name}</td><td className="num">{rule.count}</td><td className="num">{percent(rule.dismissedRate)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <p className="small muted">A rule that is often dismissed may be raising false alarms.</p>
-        </section>
-      </div>
+        )}
+        <p className="small muted">A rule that is often dismissed may be raising false alarms.</p>
+      </section>
     </>
   );
 }

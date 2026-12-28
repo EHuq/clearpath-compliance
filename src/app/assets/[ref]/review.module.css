@@ -1,11 +1,20 @@
+.review { max-width: 820px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.review h1 { font-size: 1.8rem; }
 .copy { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.2rem; line-height: 1.6; }
 .ref { font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 0 3px; color: var(--ink); text-decoration: none; vertical-align: super; }
 .ref:hover { color: var(--blue); text-decoration: underline; }
 .image { max-width: 100%; height: auto; }
 .findings { list-style: none; padding: 0; display: grid; gap: 24px; }
-.findings > li { scroll-margin-top: 16px; }
+.findings > li { scroll-margin-top: calc(var(--top) + 16px); }
 .findings > li:target > article { outline: 2px solid var(--blue); outline-offset: 8px; }
 .history { padding-left: 0; list-style: none; display: grid; gap: 10px; }
 .history details > div { margin-top: 8px; }
-/* With one version, the ad stays in view beside a long list of findings. */
-@media (min-width: 861px) { .follow { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; } }
+
+/* The decision stays in view while the ad is read, like the reply box of an email. */
+.decision { position: sticky; bottom: 0; z-index: 2; background: var(--surface); border-top: 1px solid var(--ink); padding: 12px 0 16px; display: grid; gap: 8px; }
+.decision[data-tour-on] { outline-offset: -3px; padding-inline: 14px; }
+.act { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; }
+.act > :first-child { flex: 1 1 220px; }
+.act textarea { min-height: 40px; height: 40px; }
+.act textarea:focus, .act textarea:not(:placeholder-shown) { height: 84px; }
+@container content (max-width: 740px) { .decision { position: static; } }

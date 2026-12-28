@@ -1,0 +1,33 @@
+.inbox { display: grid; grid-template-columns: 350px minmax(0, 1fr); align-items: start; }
+.list { position: sticky; top: var(--top); height: calc(100dvh - var(--top)); overflow-y: auto; border-right: 1px solid var(--line); }
+.head { padding: 20px 20px 10px; display: grid; gap: 8px; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.item .line { font-size: 0.875rem; color: var(--muted); }
+.items { list-style: none; padding: 0; }
+.item { position: relative; display: grid; gap: 3px; padding: 13px 20px 14px; border-top: 1px solid var(--line); }
+.item:last-child { border-bottom: 1px solid var(--line); }
+.item:hover { background: var(--sepia-tint); }
+.item[data-open] { background: var(--blue-tint); }
+.title { color: var(--ink); font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-decoration: none; }
+/* The whole row opens the ad. */
+.title::after { content: ""; position: absolute; inset: 0; }
+.title:focus-visible { outline: none; }
+.title:focus-visible::after { outline: 2px solid var(--blue); outline-offset: -2px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; }
+.foot > :first-child { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.foot button { position: relative; z-index: 1; min-height: 28px; }
+.group { padding: 14px 20px 8px; }
+.none { padding: 6px 20px 14px; color: var(--muted); }
+.pane { padding: 28px 40px 0; }
+.pane > [role="status"] { margin-bottom: 22px; }
+.back { display: none; }
+
+@container content (max-width: 920px) { .inbox { grid-template-columns: 300px minmax(0, 1fr); } .pane { padding-inline: 24px; } }
+@container content (max-width: 740px) {
+  .inbox { grid-template-columns: minmax(0, 1fr); }
+  .list { position: static; height: auto; border-right: 0; }
+  .inbox[data-chosen="true"] .list, .inbox[data-chosen="false"] .pane { display: none; }
+  .back { display: inline-block; margin-bottom: 16px; }
+  .pane { padding: 20px 16px 0; }
+  .head, .item, .group, .none { padding-inline: 16px; }
+}

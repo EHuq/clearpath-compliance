@@ -5,6 +5,7 @@ import { Field, fieldProps, Notice } from "@/components/ui";
 import type { ApprovalState } from "@/lib/review";
 import type { Finding, Result } from "@/lib/core/types";
 import { approveAction, decideFindingAction, requestChangesAction, retryCheckAction, withdrawAction, type Choice } from "./actions";
+import styles from "./review.module.css";
 import { useSend } from "./use-send";
 
 /** Accept, dismiss with a reason, or undo. */
@@ -61,28 +62,24 @@ export function DecisionPanel({ assetId, assetRef, versionId, state }: { assetId
   const [acknowledged, setAcknowledged] = useState(false);
   const open = (next: string | null) => router.push(`/assets/${next ?? assetRef}?decided=${assetRef}`);
   const decide = (work: () => Promise<Result<string | null>>) => send(work, open);
-  const waiting = [...state.blockers, ...(state.canApprove && state.needsAiAcknowledgement && !acknowledged ? ["Tick the box above to approve without the AI check."] : [])];
+  const waiting = [...state.blockers, ...(state.canApprove && state.needsAiAcknowledgement && !acknowledged ? ["Tick the box to approve without the AI check."] : [])];
 
   return (
-    <section className="panel stack" aria-labelledby="decision-title" data-tour="decision">
-      <h2 id="decision-title">Decision</h2>
-      <Field name="note" label="Note to the submitter" hint="Optional if you accepted a finding or are approving." error={failure?.fields?.note}>
-        <textarea {...fieldProps("note", failure?.fields?.note, "hint")} style={{ minHeight: 84 }} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />
-      </Field>
+    <section className={styles.decision} aria-labelledby="decision-title" data-tour="decision">
+      <h2 id="decision-title" className="spoken">Decision</h2>
+      {waiting.length > 0 && <p id="approve-blockers" className="small"><span className="label">Before you can approve:</span> {waiting.join(" ")}</p>}
       {state.needsAiAcknowledgement && (
-        <label className="row"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I reviewed this without the AI check</label>
-      )}
-      {waiting.length > 0 && (
-        <div id="approve-blockers" className="small">
-          <p className="label">Before you can approve:</p>
-          <ul>{waiting.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul>
-        </div>
+        <label className="row small"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I reviewed this without the AI check</label>
       )}
       {failure && !failure.fields?.note && <Notice tone="error">{failure.error}</Notice>}
-      <div className="row">
+      <div className={styles.act}>
+        <div className="field">
+          <textarea {...fieldProps("note", failure?.fields?.note)} aria-label="Note to the submitter" placeholder="Note to the submitter" maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />
+          {failure?.fields?.note && <span className="error" id="note-error">{failure.fields.note}</span>}
+        </div>
+        <button type="button" className="button" disabled={pending} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
         <button type="button" className="button button-primary" disabled={pending || waiting.length > 0} aria-describedby={waiting.length > 0 ? "approve-blockers" : undefined}
           onClick={() => decide(() => approveAction(assetId, versionId, { note, acknowledgeNoAi: acknowledged }))}>{pending ? "Saving…" : "Approve"}</button>
-        <button type="button" className="button" disabled={pending} onClick={() => decide(() => requestChangesAction(assetId, versionId, note))}>Request changes</button>
       </div>
     </section>
   );

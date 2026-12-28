@@ -261,20 +261,20 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Find it in the queue", as: "priya", path: () => "/", target: adTarget,
-        tasks: () => [{ text: "Find your ad. Its row is outlined." }, { text: "Read its Priority column." }],
+        tasks: () => [{ text: "Find your ad. It is outlined in the list." }, { text: "Read its priority and the reasons under its title." }, { text: "Look at the blocks. Each one is a finding, and the darkest are the most serious." }],
         notice: "The queue says why each ad is where it is. Launch date, findings and waiting time all count.",
         enter: (vars) => ensureSubmitted(vars, urgentAd()),
       },
       {
         title: "Take the ad", as: "priya", path: () => "/", target: adTarget,
-        tasks: () => [{ text: "In the outlined row, press Assign to me." }],
+        tasks: () => [{ text: "On the outlined ad, press Assign to me." }],
         notice: "Everyone sees who has each ad, so two people don't review the same one.",
         check: { done: async (vars) => { const { asset } = await detailOf(vars); return asset.assignedTo !== null || !isReviewable(asset.status); }, waiting: "The ad still has no reviewer." },
       },
       {
         title: "Work through your own list", as: "priya", path: () => "/?show=mine", target: () => "review-next",
         tasks: () => [{ text: "Look at the ads assigned to you." }, { text: "Press Review next ad." }],
-        notice: "It opens your most urgent ad. After each decision the next one opens by itself, so you don't come back to the list.",
+        notice: "It opens your most urgent ad. After each decision the next one opens by itself, and the list stays beside it.",
         enter: async (vars) => {
           const { asset } = await detailOf(vars);
           if (!asset.assignedTo && isReviewable(asset.status)) await assign(asset.id, priya.id, priya);
@@ -336,7 +336,7 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Compare the versions", as: "priya", path: adPath, target: () => "compare",
-        tasks: () => [{ text: "Read what changed from version 1 to version 2." }, { text: "Check which findings are fixed, remaining or new." }],
+        tasks: () => [{ text: "Read what changed from version 1 to version 2, below the findings." }, { text: "Check which findings are fixed, remaining or new." }],
         notice: "New words are underlined and removed words are struck through, so Priya doesn't read the whole ad again.",
         enter: (vars) => ensureRevised(vars, travelFix, maya),
       },
@@ -431,7 +431,7 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Review the partner's fix", as: "priya", path: adPath, target: () => "compare",
-        tasks: () => [{ text: "Read what the partner changed." }, { text: "Check that the old findings are fixed." }],
+        tasks: () => [{ text: "Read what the partner changed, below the findings." }, { text: "Check that the old findings are fixed." }],
         notice: "Partner ads use the same queue, checks and audit trail as ClearPath's own ads.",
         enter: async (vars) => ensureRevised(vars, partnerFix, partnerActor(await partnerOf(vars))),
       },
@@ -469,7 +469,7 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Outdated ads top the queue", as: "priya", path: () => "/", target: adTarget,
-        tasks: () => [{ text: "Find the outlined ad. It was approved until the rate changed." }, { text: "Read its Priority column." }],
+        tasks: () => [{ text: "Find the outlined ad. It was approved until the rate changed." }, { text: "Read the reasons under its title." }],
         notice: "The reason is Live ad with an outdated rate, and these ads rank as urgent.",
         enter: async (vars) => {
           const rate = await rateOf(vars);
@@ -499,7 +499,7 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Find what to fix next", as: "ruth", path: () => "/dashboard", target: () => "bottlenecks",
-        tasks: () => [{ text: "Find the status with the longest wait." }, { text: "Find the most common finding." }],
+        tasks: () => [{ text: "Find the status with the longest wait. Each block is an ad." }, { text: "Below the chart, find the most common finding." }],
         notice: "A common finding shows what to teach submitters. One that is often dismissed may be a false alarm.",
       },
     ],

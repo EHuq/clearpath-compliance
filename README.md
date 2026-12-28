@@ -4,7 +4,7 @@ ClearPath Financial is a fictional lender that sells personal loans, credit card
 
 **[Open the live demo](https://clearpath-compliance-mu.vercel.app)**
 
-![Review screen: flagged words in the ad, version changes, and each finding with its source](docs/review.png)
+![Review screen: the queue beside an ad, with its flagged words and the decision in view](docs/review.png)
 
 ## How it saves time
 
@@ -26,7 +26,7 @@ Open the [live demo](https://clearpath-compliance-mu.vercel.app). There is no lo
 
 **Start with the Feature tour on the left.** Choose one of the seven features, and it opens the right screens, switches person for you and lists what to do, with sample text to copy. You do the work yourself, and the tour moves on when each step is done.
 
-To explore without it, switch people with **Viewing as** in the header:
+To explore without it, switch people with **Viewing as** in the menu:
 
 1. **Maya, marketer:** open **Submit an ad**. Choose Credit card and Social, paste `0% APR! Guaranteed approval and no hidden fees.`, and press **Check draft**. Then submit it.
 2. **Priya, reviewer:** open **Everyday card comparison** from the queue. Compare the versions, accept or dismiss the findings, and request changes. The next ad opens by itself.

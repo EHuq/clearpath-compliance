@@ -23,7 +23,7 @@ function useSpotlight(target: string | null, key: string) {
       if (first) {
         const { top, bottom, height } = current.getBoundingClientRect();
         const tall = height > window.innerHeight * 0.7;
-        // Leave the page alone when the part is in view, so the change of person in the header stays visible.
+        // Leave the page alone when the part is in view, so the change of person at the top stays visible.
         if (top >= 0 && (tall ? top < window.innerHeight * 0.5 : bottom <= window.innerHeight)) return;
         current.scrollIntoView({ block: tall ? "start" : "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
@@ -108,7 +108,7 @@ export function SwitchBanner({ active }: { active: TourView["active"] }) {
   const before = active.steps[active.index - 1];
   if (before?.who === who) return null;
   return (
-    <div key={`${active.flow}-${active.index}`} className={styles.banner} role="status">
+    <div key={`${active.flow}-${active.index}`} className={styles.banner} data-banner role="status">
       <strong>You are now {who}, {role}</strong>
       <span>{before ? `The tour switched you from ${before.who}.` : "The tour chose this person for you."}{role === "affiliate" && " This is what an outside partner sees."}</span>
     </div>

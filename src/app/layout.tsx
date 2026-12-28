@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { SwitchBanner, Tour } from "@/components/tour";
-import { TopBar } from "@/components/ui/nav";
+import { Menu } from "@/components/ui/nav";
 import { currentStaff, STAFF } from "@/lib/core/actors";
 import { parseTour, TOUR_COOKIE, TOUR_PANEL_COOKIE, tourView } from "@/lib/tour";
 import "./globals.css";
@@ -29,8 +29,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Tour view={view} staffId={me.id} panel={panel === "open" || panel === "closed" ? panel : "auto"} />
           <div className="shell-main">
             <SwitchBanner active={view.active} />
-            <TopBar staff={STAFF} currentId={me.id} />
-            <main id="main" className="page">{children}</main>
+            <div className="frame">
+              <Menu staff={STAFF} currentId={me.id} />
+              <div className="content"><main id="main" className="page">{children}</main></div>
+            </div>
           </div>
         </div>
       </body>

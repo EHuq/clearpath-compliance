@@ -12,7 +12,7 @@ export default async function PartnersPage() {
   return (
     <>
       <PageHead title="Partners">Each affiliate submits ads through a private link, with no account. Anyone with the link can act as that partner.</PageHead>
-      {!manages && <Notice>Only a lead can add partners or share links. To try the partner portal, switch to Ruth Adler in the header.</Notice>}
+      {!manages && <Notice>Only a lead can add partners or share links. To try the partner portal, switch to Ruth Adler under Viewing as.</Notice>}
       {partners.length === 0 ? <Empty title="No partners yet">{manages ? "Add the first one below." : "A lead can add the first one."}</Empty> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Partners">
           <table>

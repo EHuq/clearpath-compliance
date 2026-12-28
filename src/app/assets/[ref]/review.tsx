@@ -132,9 +132,9 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
           </ol>
         )}
       </section>
-      {revising && !lead && <ReviseForm key={latest.id} assetId={asset.id} version={latest} />}
+      {revising && !lead && <ReviseForm key={`revise-${latest.id}`} assetId={asset.id} version={latest} />}
       {revising && lead && (
-        <details key={latest.id}>
+        <details key={`revise-${latest.id}`}>
           <summary>Send version {latest.number + 1} yourself</summary>
           <div className="stack-tight" style={{ marginTop: 12 }}>
             {asset.partnerName && <p className="small">{asset.partnerName} will see your version in their portal.</p>}
@@ -166,7 +166,7 @@ export async function Review({ detail, me }: { detail: AssetDetail; me: StaffAct
         </section>
       )}
       {submitter && asset.status !== "withdrawn" && <Withdraw assetId={asset.id} />}
-      {deciding && <DecisionPanel key={latest.id} assetId={asset.id} assetRef={asset.ref} versionId={latest.id} ownAd={versions.some((version) => version.createdBy === me.name)} state={approvalState(asset.status, check, current)} />}
+      {deciding && <DecisionPanel key={`decide-${latest.id}`} assetId={asset.id} assetRef={asset.ref} versionId={latest.id} ownAd={versions.some((version) => version.createdBy === me.name)} state={approvalState(asset.status, check, current)} />}
     </article>
   );
 }

@@ -17,4 +17,4 @@
 .act > :first-child { flex: 1 1 220px; }
 .act textarea { min-height: 40px; height: 40px; }
 .act textarea:focus, .act textarea:not(:placeholder-shown) { height: 84px; }
-@container content (max-width: 740px) { .decision { position: static; } }
+@container content (max-width: 880px) { .decision { position: static; } }

@@ -23,7 +23,8 @@
 .back { display: none; }
 
 @container content (max-width: 920px) { .inbox { grid-template-columns: 300px minmax(0, 1fr); } .pane { padding-inline: 24px; } }
-@container content (max-width: 740px) {
+/* Below this the open ad would be too narrow beside the list. */
+@container content (max-width: 880px) {
   .inbox { grid-template-columns: minmax(0, 1fr); }
   .list { position: static; height: auto; border-right: 0; }
   .inbox[data-chosen="true"] .list, .inbox[data-chosen="false"] .pane { display: none; }

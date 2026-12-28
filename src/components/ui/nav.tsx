@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { switchRole } from "@/app/actions";
+import { Resizer } from "./resizer";
 
 const LINKS = [
   ["/dashboard", "Dashboard"], ["/", "Queue"], ["/assets", "All ads"], ["/submit", "Submit an ad"],
@@ -10,7 +11,7 @@ const LINKS = [
 ] as const;
 
 /** The main menu: beside the page when there is room, above it when there is not. */
-export function Menu({ staff, currentId }: { staff: { id: string; name: string; role: string }[]; currentId: string }) {
+export function Menu({ staff, currentId, width }: { staff: { id: string; name: string; role: string }[]; currentId: string; width: number }) {
   const path = usePathname();
   const form = useRef<HTMLFormElement>(null);
   // Flash the control when the person changes, however it happened.
@@ -24,7 +25,7 @@ export function Menu({ staff, currentId }: { staff: { id: string; name: string; 
   if (path.startsWith("/p/")) {
     return <div className="topbar"><span className="brand">ClearPath partner review</span></div>;
   }
-  return (
+  return (<>
     <header className="menu">
       <Link href="/" className="brand">ClearPath Review</Link>
       <nav className="nav" aria-label="Main">
@@ -40,5 +41,6 @@ export function Menu({ staff, currentId }: { staff: { id: string; name: string; 
         <noscript><button className="button button-small">Switch</button></noscript>
       </form>
     </header>
-  );
+    <Resizer panel="menu" width={width} />
+  </>);
 }

@@ -124,6 +124,19 @@ describe("fixed rules", () => {
     expect(fix({ ...card, body: "18.99% variable APR" })).toBe("Use the current rate: 19.99% to 28.99% variable APR.");
     expect(fix({ ...card, body: "1.99% intro APR" })).toBe("Use the current rate: 0% intro APR for 15 months.");
   });
+  it.each([
+    ["intro 0% APR at $1000 yearly ending june 2028!", "The copy with \"0% APR\" does not say what the APR is afterwards."],
+    ["0% intro APR, expires 6/30/2028.", "The copy with \"0% intro APR\" does not say what the APR is afterwards."],
+    ["0% intro APR until the end of June 2028.", "The copy with \"0% intro APR\" does not say what the APR is afterwards."],
+    ["0% intro APR, then 19.99% to 28.99% variable APR.", "The copy with \"0% intro APR\" does not say how long the rate lasts."],
+    ["0% intro APR with a happy ending.", "The copy with \"0% intro APR\" does not say how long the rate lasts or what the APR is afterwards."],
+  ])("names only the intro terms missing from %s", (body, explanation) => {
+    expect(runRules(ad({ ...card, body })).filter((finding) => finding.ruleId === "card-intro-end").map((finding) => finding.explanation)).toEqual([explanation]);
+  });
+  it("asks only for the missing intro term in the fix", () => {
+    const [finding] = runRules(ad({ ...card, body: "0% intro APR ending June 2028." })).filter((entry) => entry.ruleId === "card-intro-end");
+    expect(finding.suggestedFix).toBe("Beside the first mention, say what the APR is afterwards.");
+  });
   it("reports a repeated quote once", () => { expect(quotes("fee-claim", { body: "No fees. No fees." })).toEqual(["No fees"]); });
 });
 

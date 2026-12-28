@@ -28,7 +28,7 @@ export default async function PartnerAdPage({ params, searchParams }: { params: 
     <>
       <Link href={`/p/${token}`}>Back to your ads</Link>
       <PageHead title={asset.title} />
-      <Facts items={[["Ad number", asset.ref], ["Product", PRODUCT_LABEL[asset.product]], ["Launch", formatDay(asset.launchDate)]]} />
+      <Facts items={[["Ad number", asset.ref, "whole"], ["Product", PRODUCT_LABEL[asset.product]], ["Launch", formatDay(asset.launchDate), "whole"]]} />
       {justSent && <Notice tone="good">Version {latest.number} was sent for review.</Notice>}
       <div className="row"><StatusBadge status={asset.status} /><span>{NEXT_STEP[asset.status]}</span></div>
 

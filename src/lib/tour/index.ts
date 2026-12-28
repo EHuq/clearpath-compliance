@@ -261,7 +261,7 @@ const FLOWS: Record<FlowId, Flow> = {
       },
       {
         title: "Find it in the queue", as: "priya", path: () => "/", target: adTarget,
-        tasks: () => [{ text: "Find your ad. It is outlined in the list." }, { text: "Read its priority and the reasons under its title." }, { text: "Look at the blocks. Each one is a finding, and the darkest are the most serious." }],
+        tasks: () => [{ text: "Find your ad. It is outlined in the list." }, { text: "Read its priority and the reasons under its title." }, { text: "Look at the blocks. Each one is a finding, and the darkest are the most serious. A plus means there are more than fit." }],
         notice: "The queue says why each ad is where it is. Launch date, findings and waiting time all count.",
         enter: (vars) => ensureSubmitted(vars, urgentAd()),
       },

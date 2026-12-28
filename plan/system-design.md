@@ -61,7 +61,7 @@ What this means for the design:
 - **Limits.** Results are cached by content. A daily limit in our own database stops a public URL from using up the quota. After that, checks continue with rules only and say so.
 - **Quality.** We have not measured this model on compliance ads. Ticket A3 does, and the README will report the result as it is.
 
-The model names come from Google's SDK and two December 2026 guides, not from a live call. A2 confirms them with the key first.
+A live call confirmed both model names on December 28, 2026.
 
 ## Safety on a public URL
 
